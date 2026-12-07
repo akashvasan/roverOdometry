@@ -11,12 +11,19 @@ const runtime = process.env.ROVER_RUNTIME_ROOT ?? '/Users/akashvasan/.cache/code
 const skill = process.env.ROVER_PRESENTATION_SKILL ?? '/Users/akashvasan/.codex/plugins/cache/openai-primary-runtime/presentations/26.909.22227/skills/presentations';
 process.env.RUNTIME_NODE_MODULES ??= path.join(runtime, 'node/node_modules');
 const require = createRequire(path.join(runtime, 'node/package.json'));
-const { PresentationFile, FileBlob } = require('@oai/artifact-tool');
+const { Presentation, PresentationFile, FileBlob } = require('@oai/artifact-tool');
 const { finalizePresentation, resolvePresentationFont } = await import(pathToFileURL(path.join(skill, 'container_tools/artifact_tool_utils.mjs')));
 const font = resolvePresentationFont({fontFamily:'Arial'});
 const build = path.join(root, '.cache/research-presentation');
 await fs.mkdir(build, {recursive:true});
-const p = await PresentationFile.importPptx(await FileBlob.load(path.join(root, 'output/presentations/Trajectory_Families.pptx')));
+const imported = await PresentationFile.importPptx(await FileBlob.load(path.join(root, 'output/presentations/Trajectory_Families.pptx')));
+const proto = imported.toProto();
+// Relocate the trajectory legend and units away from the bottom corners.
+proto.slides[0].elements = proto.slides[0].elements.filter(element => {
+  const value=(element.paragraphs??[]).flatMap(p=>p.runs??[]).map(r=>r.text??'').join('');
+  return !value.startsWith('Green: start') && !value.startsWith('Horizontal: x');
+});
+const p = Presentation.load(proto);
 const gallery = p.slides.getItem(0);
 const entries = [];
 const used = new Map();
@@ -35,8 +42,6 @@ function add(title, stage, seconds, narration, source) {
   const number=entries.length+1;
   text(s,title,60,35,1800,90,56,ink,true);
   text(s,stage,60,139,1790,42,27,muted);
-  text(s,number<=11 ? `${number} / 11` : `Appendix ${number-11}`,1710,1025,150,32,22,muted);
-  text(s,number<=11 ? 'ROVER ODOMETRY' : 'SUPPLEMENTARY RESULTS',60,1025,1450,32,22,muted);
   const note=(seconds ? `Timing: ${seconds} seconds. Main talk.\n\n` : 'Appendix. Use for questions only.\n\n')+narration+'\n\nSource: '+source;
   s.speakerNotes.textFrame.setText(note);
   entries.push({number,title,stage,seconds:seconds??0,source,notes:note});
@@ -55,6 +60,7 @@ async function graph(s, file, x=80,y=205,w=1760,h=785,crop) {
   if(crop) cropRepairs.push({slide:n,crop});
   used.set(file,[...(used.get(file)??[]),n]);
 }
+text(gallery,'Green: start     Red: finish     Axes: x and y (m)     Individual panel limits',60,163,1800,28,22,muted);
 let s=add('Rover localization when sensors disagree','Akash Vasan',25,
   'If the wheels spin but the rover barely moves, which sensor should it trust? That question motivated this project. I will walk through how the code developed, from a simple simulation to an adaptive sensor-fusion filter, and then show what happened when we tested it across thousands of simulated drives.',
   'Project proposal and results/update1 through results/motion_generalization.');
@@ -136,6 +142,14 @@ text(s,'65% lower pooled mean position error',105,625,1700,90,57,blue,true);
 text(s,'Scope: simulated sensors, ten motion families, one degradation severity',105,800,1710,70,32,muted);
 text(s,'Next: vary severity and evaluate real sensor recordings',105,905,1710,60,32,ink);
 
+s=p.slides.add({width:1920,height:1080});
+s.background.fill='#FFFFFF';
+text(s,'Thank you',100,390,1700,150,108,ink,true);
+text(s,'Questions?',110,590,1700,75,44,muted);
+const closingNotes='Timing: 10 seconds. Closing.\n\nThank you. I would be happy to take questions.';
+s.speakerNotes.textFrame.setText(closingNotes);
+entries.push({number:12,title:'Thank you',stage:'Closing',seconds:10,source:'',notes:closingNotes});
+
 // Each original graph appears once, except tall multi-panel figures, whose
 // condition panels occupy separate slides while retaining the original PNG.
 const labels={ate_summary:'Error by sensor condition',ate_by_family:'Error by motion family',
@@ -199,8 +213,8 @@ async function inventory(dir) {
   }
 }
 await inventory('results');
-const duration=entries.slice(0,11).reduce((sum,x)=>sum+x.seconds,0);
-if(duration!==525 || entries.length!==48) throw new Error(`Unexpected talk structure: ${entries.length} slides, ${duration} seconds`);
+const duration=entries.slice(0,12).reduce((sum,x)=>sum+x.seconds,0);
+if(duration!==535 || entries.length!==49) throw new Error(`Unexpected talk structure: ${entries.length} slides, ${duration} seconds`);
 const candidate=path.join(build,'candidate.pptx');
 await (await PresentationFile.exportPptx(p)).save(candidate);
 const cropsPath=path.join(build,'crops.json');
@@ -208,7 +222,7 @@ await fs.writeFile(cropsPath,JSON.stringify(cropRepairs));
 execFileSync(path.join(runtime,'python/bin/python3'),[
   path.join(root,'scripts/preserve_trajectory_chart_parts.py'),
   path.join(root,'output/presentations/Trajectory_Families.pptx'),candidate,cropsPath],{stdio:'inherit'});
-const final=process.env.ROVER_DECK_OUTPUT ?? path.join(root,'output/presentations/Rover_Odometry_Research_Final.pptx');
+const final=process.env.ROVER_DECK_OUTPUT ?? path.join(root,'output/presentations/Rover_Odometry_Research_Final_v2.pptx');
 await finalizePresentation({workspaceDir:root,candidatePath:candidate,finalPath:final,
   explicitTotalSlideCount:entries.length,requiredNativeChartOwnerSlides:[8],
   pythonExecutable:path.join(runtime,'python/bin/python3'),
@@ -218,6 +232,6 @@ await finalizePresentation({workspaceDir:root,candidatePath:candidate,finalPath:
   fontPolicy:{basis:'design',families:[font]},verifyArtifactToolImport:true,
   receiptPath:path.join(build,`${path.basename(final)}.validation.json`)});
 await fs.writeFile(path.join(root,'output/presentations/Rover_Odometry_Research_manifest.json'),JSON.stringify({
-  mainSlides:11,appendixSlides:entries.length-11,mainTalkSeconds:duration,
+  mainSlides:12,researchSlides:11,closingSlides:1,appendixSlides:entries.length-12,mainTalkSeconds:duration,
   uniqueScientificGraphs:hashes.size,sourceGraphFiles:coverage.length,slides:entries,graphCoverage:coverage},null,2)+'\n');
 console.log(final);

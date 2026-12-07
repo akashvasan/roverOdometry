@@ -1,7 +1,9 @@
 {
-  "mainSlides": 11,
+  "mainSlides": 12,
+  "researchSlides": 11,
+  "closingSlides": 1,
   "appendixSlides": 37,
-  "mainTalkSeconds": 525,
+  "mainTalkSeconds": 535,
   "uniqueScientificGraphs": 37,
   "sourceGraphFiles": 41,
   "slides": [
@@ -95,6 +97,14 @@
     },
     {
       "number": 12,
+      "title": "Thank you",
+      "stage": "Closing",
+      "seconds": 10,
+      "source": "",
+      "notes": "Timing: 10 seconds. Closing.\n\nThank you. I would be happy to take questions."
+    },
+    {
+      "number": 13,
       "title": "Heading error over time",
       "stage": "Update 1: single development run",
       "seconds": 0,
@@ -102,7 +112,7 @@
       "notes": "Appendix. Use for questions only.\n\nSupplementary graph from this development stage. Read the units and legend on the original figure. These results belong to the indicated run and should not be mixed with the final 100-trial-per-cell study.\n\nSource: results/update1/yaw_error.png"
     },
     {
-      "number": 13,
+      "number": 14,
       "title": "Position and heading error over time",
       "stage": "Update 2: single combined-degradation run",
       "seconds": 0,
@@ -110,7 +120,7 @@
       "notes": "Appendix. Use for questions only.\n\nSupplementary graph from this development stage. Read the units and legend on the original figure. These results belong to the indicated run and should not be mixed with the final 100-trial-per-cell study.\n\nSource: results/update2/error_comparison.png"
     },
     {
-      "number": 14,
+      "number": 15,
       "title": "Error by motion family",
       "stage": "Final study: 100 trials per family and condition",
       "seconds": 0,
@@ -118,7 +128,7 @@
       "notes": "Appendix. Use for questions only.\n\nSupplementary graph from this development stage. Read the units and legend on the original figure. These results belong to the indicated run and should not be mixed with the final 100-trial-per-cell study.\n\nSource: results/motion_generalization/ate_by_family.png"
     },
     {
-      "number": 15,
+      "number": 16,
       "title": "Fixed and adaptive error: nominal",
       "stage": "Final study: 100 trials per family and condition",
       "seconds": 0,
@@ -126,7 +136,7 @@
       "notes": "Appendix. Use for questions only.\n\nThis is the nominal panel of the original family-by-condition figure. Error bars show ±1.96 standard errors, as labeled in the original. These are separate-estimator mean intervals, not the paired bootstrap confidence intervals for their difference.\n\nSource: results/motion_generalization/ate_by_family_condition.png"
     },
     {
-      "number": 16,
+      "number": 17,
       "title": "Fixed and adaptive error: wheel slip",
       "stage": "Final study: 100 trials per family and condition",
       "seconds": 0,
@@ -134,7 +144,7 @@
       "notes": "Appendix. Use for questions only.\n\nThis is the wheel slip panel of the original family-by-condition figure. Error bars show ±1.96 standard errors, as labeled in the original. These are separate-estimator mean intervals, not the paired bootstrap confidence intervals for their difference.\n\nSource: results/motion_generalization/ate_by_family_condition.png"
     },
     {
-      "number": 17,
+      "number": 18,
       "title": "Fixed and adaptive error: visual degradation",
       "stage": "Final study: 100 trials per family and condition",
       "seconds": 0,
@@ -142,7 +152,7 @@
       "notes": "Appendix. Use for questions only.\n\nThis is the visual degradation panel of the original family-by-condition figure. Error bars show ±1.96 standard errors, as labeled in the original. These are separate-estimator mean intervals, not the paired bootstrap confidence intervals for their difference.\n\nSource: results/motion_generalization/ate_by_family_condition.png"
     },
     {
-      "number": 18,
+      "number": 19,
       "title": "Fixed and adaptive error: inertial degradation",
       "stage": "Final study: 100 trials per family and condition",
       "seconds": 0,
@@ -150,7 +160,7 @@
       "notes": "Appendix. Use for questions only.\n\nThis is the inertial degradation panel of the original family-by-condition figure. Error bars show ±1.96 standard errors, as labeled in the original. These are separate-estimator mean intervals, not the paired bootstrap confidence intervals for their difference.\n\nSource: results/motion_generalization/ate_by_family_condition.png"
     },
     {
-      "number": 19,
+      "number": 20,
       "title": "Fixed and adaptive error: combined",
       "stage": "Final study: 100 trials per family and condition",
       "seconds": 0,
@@ -158,7 +168,7 @@
       "notes": "Appendix. Use for questions only.\n\nThis is the combined panel of the original family-by-condition figure. Error bars show ±1.96 standard errors, as labeled in the original. These are separate-estimator mean intervals, not the paired bootstrap confidence intervals for their difference.\n\nSource: results/motion_generalization/ate_by_family_condition.png"
     },
     {
-      "number": 20,
+      "number": 21,
       "title": "Representative drive: mixed reference combined",
       "stage": "Final study: 100 trials per family and condition",
       "seconds": 0,
@@ -166,7 +176,7 @@
       "notes": "Appendix. Use for questions only.\n\nSupplementary graph from this development stage. Read the units and legend on the original figure. These results belong to the indicated run and should not be mixed with the final 100-trial-per-cell study.\n\nSource: results/motion_generalization/representatives/mixed_reference_combined.png"
     },
     {
-      "number": 21,
+      "number": 22,
       "title": "Representative drive: mixed reference nominal",
       "stage": "Final study: 100 trials per family and condition",
       "seconds": 0,
@@ -174,7 +184,7 @@
       "notes": "Appendix. Use for questions only.\n\nSupplementary graph from this development stage. Read the units and legend on the original figure. These results belong to the indicated run and should not be mixed with the final 100-trial-per-cell study.\n\nSource: results/motion_generalization/representatives/mixed_reference_nominal.png"
     },
     {
-      "number": 22,
+      "number": 23,
       "title": "Representative drive: straight combined",
       "stage": "Final study: 100 trials per family and condition",
       "seconds": 0,
@@ -182,7 +192,7 @@
       "notes": "Appendix. Use for questions only.\n\nSupplementary graph from this development stage. Read the units and legend on the original figure. These results belong to the indicated run and should not be mixed with the final 100-trial-per-cell study.\n\nSource: results/motion_generalization/representatives/straight_combined.png"
     },
     {
-      "number": 23,
+      "number": 24,
       "title": "Representative drive: straight nominal",
       "stage": "Final study: 100 trials per family and condition",
       "seconds": 0,
@@ -190,7 +200,7 @@
       "notes": "Appendix. Use for questions only.\n\nSupplementary graph from this development stage. Read the units and legend on the original figure. These results belong to the indicated run and should not be mixed with the final 100-trial-per-cell study.\n\nSource: results/motion_generalization/representatives/straight_nominal.png"
     },
     {
-      "number": 24,
+      "number": 25,
       "title": "Representative drive: variable speed combined",
       "stage": "Final study: 100 trials per family and condition",
       "seconds": 0,
@@ -198,7 +208,7 @@
       "notes": "Appendix. Use for questions only.\n\nSupplementary graph from this development stage. Read the units and legend on the original figure. These results belong to the indicated run and should not be mixed with the final 100-trial-per-cell study.\n\nSource: results/motion_generalization/representatives/variable_speed_combined.png"
     },
     {
-      "number": 25,
+      "number": 26,
       "title": "Representative drive: variable speed nominal",
       "stage": "Final study: 100 trials per family and condition",
       "seconds": 0,
@@ -206,7 +216,7 @@
       "notes": "Appendix. Use for questions only.\n\nSupplementary graph from this development stage. Read the units and legend on the original figure. These results belong to the indicated run and should not be mixed with the final 100-trial-per-cell study.\n\nSource: results/motion_generalization/representatives/variable_speed_nominal.png"
     },
     {
-      "number": 26,
+      "number": 27,
       "title": "Error by sensor condition",
       "stage": "Validation run: 50 trials per family and condition",
       "seconds": 0,
@@ -214,7 +224,7 @@
       "notes": "Appendix. Use for questions only.\n\nSupplementary graph from this development stage. Read the units and legend on the original figure. These results belong to the indicated run and should not be mixed with the final 100-trial-per-cell study.\n\nSource: results/motion_generalization_validation50/ate_summary.png"
     },
     {
-      "number": 27,
+      "number": 28,
       "title": "Error by motion family",
       "stage": "Validation run: 50 trials per family and condition",
       "seconds": 0,
@@ -222,7 +232,7 @@
       "notes": "Appendix. Use for questions only.\n\nSupplementary graph from this development stage. Read the units and legend on the original figure. These results belong to the indicated run and should not be mixed with the final 100-trial-per-cell study.\n\nSource: results/motion_generalization_validation50/ate_by_family.png"
     },
     {
-      "number": 28,
+      "number": 29,
       "title": "Paired improvement by family and condition",
       "stage": "Validation run: 50 trials per family and condition",
       "seconds": 0,
@@ -230,7 +240,7 @@
       "notes": "Appendix. Use for questions only.\n\nSupplementary graph from this development stage. Read the units and legend on the original figure. These results belong to the indicated run and should not be mixed with the final 100-trial-per-cell study.\n\nSource: results/motion_generalization_validation50/generalization_heatmap.png"
     },
     {
-      "number": 29,
+      "number": 30,
       "title": "Fixed and adaptive error: nominal",
       "stage": "Validation run: 50 trials per family and condition",
       "seconds": 0,
@@ -238,7 +248,7 @@
       "notes": "Appendix. Use for questions only.\n\nThis is the nominal panel of the original family-by-condition figure. Error bars show ±1.96 standard errors, as labeled in the original. These are separate-estimator mean intervals, not the paired bootstrap confidence intervals for their difference.\n\nSource: results/motion_generalization_validation50/ate_by_family_condition.png"
     },
     {
-      "number": 30,
+      "number": 31,
       "title": "Fixed and adaptive error: wheel slip",
       "stage": "Validation run: 50 trials per family and condition",
       "seconds": 0,
@@ -246,7 +256,7 @@
       "notes": "Appendix. Use for questions only.\n\nThis is the wheel slip panel of the original family-by-condition figure. Error bars show ±1.96 standard errors, as labeled in the original. These are separate-estimator mean intervals, not the paired bootstrap confidence intervals for their difference.\n\nSource: results/motion_generalization_validation50/ate_by_family_condition.png"
     },
     {
-      "number": 31,
+      "number": 32,
       "title": "Fixed and adaptive error: visual degradation",
       "stage": "Validation run: 50 trials per family and condition",
       "seconds": 0,
@@ -254,7 +264,7 @@
       "notes": "Appendix. Use for questions only.\n\nThis is the visual degradation panel of the original family-by-condition figure. Error bars show ±1.96 standard errors, as labeled in the original. These are separate-estimator mean intervals, not the paired bootstrap confidence intervals for their difference.\n\nSource: results/motion_generalization_validation50/ate_by_family_condition.png"
     },
     {
-      "number": 32,
+      "number": 33,
       "title": "Fixed and adaptive error: inertial degradation",
       "stage": "Validation run: 50 trials per family and condition",
       "seconds": 0,
@@ -262,7 +272,7 @@
       "notes": "Appendix. Use for questions only.\n\nThis is the inertial degradation panel of the original family-by-condition figure. Error bars show ±1.96 standard errors, as labeled in the original. These are separate-estimator mean intervals, not the paired bootstrap confidence intervals for their difference.\n\nSource: results/motion_generalization_validation50/ate_by_family_condition.png"
     },
     {
-      "number": 33,
+      "number": 34,
       "title": "Fixed and adaptive error: combined",
       "stage": "Validation run: 50 trials per family and condition",
       "seconds": 0,
@@ -270,7 +280,7 @@
       "notes": "Appendix. Use for questions only.\n\nThis is the combined panel of the original family-by-condition figure. Error bars show ±1.96 standard errors, as labeled in the original. These are separate-estimator mean intervals, not the paired bootstrap confidence intervals for their difference.\n\nSource: results/motion_generalization_validation50/ate_by_family_condition.png"
     },
     {
-      "number": 34,
+      "number": 35,
       "title": "Representative drive: mixed reference combined",
       "stage": "Validation run: 50 trials per family and condition",
       "seconds": 0,
@@ -278,7 +288,7 @@
       "notes": "Appendix. Use for questions only.\n\nSupplementary graph from this development stage. Read the units and legend on the original figure. These results belong to the indicated run and should not be mixed with the final 100-trial-per-cell study.\n\nSource: results/motion_generalization_validation50/representatives/mixed_reference_combined.png"
     },
     {
-      "number": 35,
+      "number": 36,
       "title": "Representative drive: mixed reference nominal",
       "stage": "Validation run: 50 trials per family and condition",
       "seconds": 0,
@@ -286,7 +296,7 @@
       "notes": "Appendix. Use for questions only.\n\nSupplementary graph from this development stage. Read the units and legend on the original figure. These results belong to the indicated run and should not be mixed with the final 100-trial-per-cell study.\n\nSource: results/motion_generalization_validation50/representatives/mixed_reference_nominal.png"
     },
     {
-      "number": 36,
+      "number": 37,
       "title": "Representative drive: straight combined",
       "stage": "Validation run: 50 trials per family and condition",
       "seconds": 0,
@@ -294,7 +304,7 @@
       "notes": "Appendix. Use for questions only.\n\nSupplementary graph from this development stage. Read the units and legend on the original figure. These results belong to the indicated run and should not be mixed with the final 100-trial-per-cell study.\n\nSource: results/motion_generalization_validation50/representatives/straight_combined.png"
     },
     {
-      "number": 37,
+      "number": 38,
       "title": "Representative drive: straight nominal",
       "stage": "Validation run: 50 trials per family and condition",
       "seconds": 0,
@@ -302,7 +312,7 @@
       "notes": "Appendix. Use for questions only.\n\nSupplementary graph from this development stage. Read the units and legend on the original figure. These results belong to the indicated run and should not be mixed with the final 100-trial-per-cell study.\n\nSource: results/motion_generalization_validation50/representatives/straight_nominal.png"
     },
     {
-      "number": 38,
+      "number": 39,
       "title": "Representative drive: variable speed combined",
       "stage": "Validation run: 50 trials per family and condition",
       "seconds": 0,
@@ -310,7 +320,7 @@
       "notes": "Appendix. Use for questions only.\n\nSupplementary graph from this development stage. Read the units and legend on the original figure. These results belong to the indicated run and should not be mixed with the final 100-trial-per-cell study.\n\nSource: results/motion_generalization_validation50/representatives/variable_speed_combined.png"
     },
     {
-      "number": 39,
+      "number": 40,
       "title": "Representative drive: variable speed nominal",
       "stage": "Validation run: 50 trials per family and condition",
       "seconds": 0,
@@ -318,7 +328,7 @@
       "notes": "Appendix. Use for questions only.\n\nSupplementary graph from this development stage. Read the units and legend on the original figure. These results belong to the indicated run and should not be mixed with the final 100-trial-per-cell study.\n\nSource: results/motion_generalization_validation50/representatives/variable_speed_nominal.png"
     },
     {
-      "number": 40,
+      "number": 41,
       "title": "Error by sensor condition",
       "stage": "Pilot: 2 trials per cell, 2 motion families, 2 conditions",
       "seconds": 0,
@@ -326,7 +336,7 @@
       "notes": "Appendix. Use for questions only.\n\nSupplementary graph from this development stage. Read the units and legend on the original figure. These results belong to the indicated run and should not be mixed with the final 100-trial-per-cell study.\n\nSource: results/motion_generalization_pilot/ate_summary.png"
     },
     {
-      "number": 41,
+      "number": 42,
       "title": "Error by motion family",
       "stage": "Pilot: 2 trials per cell, 2 motion families, 2 conditions",
       "seconds": 0,
@@ -334,7 +344,7 @@
       "notes": "Appendix. Use for questions only.\n\nSupplementary graph from this development stage. Read the units and legend on the original figure. These results belong to the indicated run and should not be mixed with the final 100-trial-per-cell study.\n\nSource: results/motion_generalization_pilot/ate_by_family.png"
     },
     {
-      "number": 42,
+      "number": 43,
       "title": "Paired improvement by family and condition",
       "stage": "Pilot: 2 trials per cell, 2 motion families, 2 conditions",
       "seconds": 0,
@@ -342,7 +352,7 @@
       "notes": "Appendix. Use for questions only.\n\nSupplementary graph from this development stage. Read the units and legend on the original figure. These results belong to the indicated run and should not be mixed with the final 100-trial-per-cell study.\n\nSource: results/motion_generalization_pilot/generalization_heatmap.png"
     },
     {
-      "number": 43,
+      "number": 44,
       "title": "Fixed and adaptive error: nominal",
       "stage": "Pilot: 2 trials per cell, 2 motion families, 2 conditions",
       "seconds": 0,
@@ -350,7 +360,7 @@
       "notes": "Appendix. Use for questions only.\n\nThis is the nominal panel of the original family-by-condition figure. Error bars show ±1.96 standard errors, as labeled in the original. These are separate-estimator mean intervals, not the paired bootstrap confidence intervals for their difference.\n\nSource: results/motion_generalization_pilot/ate_by_family_condition.png"
     },
     {
-      "number": 44,
+      "number": 45,
       "title": "Fixed and adaptive error: combined",
       "stage": "Pilot: 2 trials per cell, 2 motion families, 2 conditions",
       "seconds": 0,
@@ -358,7 +368,7 @@
       "notes": "Appendix. Use for questions only.\n\nThis is the combined panel of the original family-by-condition figure. Error bars show ±1.96 standard errors, as labeled in the original. These are separate-estimator mean intervals, not the paired bootstrap confidence intervals for their difference.\n\nSource: results/motion_generalization_pilot/ate_by_family_condition.png"
     },
     {
-      "number": 45,
+      "number": 46,
       "title": "Representative drive: s turn combined",
       "stage": "Pilot: 2 trials per cell, 2 motion families, 2 conditions",
       "seconds": 0,
@@ -366,7 +376,7 @@
       "notes": "Appendix. Use for questions only.\n\nSupplementary graph from this development stage. Read the units and legend on the original figure. These results belong to the indicated run and should not be mixed with the final 100-trial-per-cell study.\n\nSource: results/motion_generalization_pilot/representatives/s_turn_combined.png"
     },
     {
-      "number": 46,
+      "number": 47,
       "title": "Representative drive: s turn nominal",
       "stage": "Pilot: 2 trials per cell, 2 motion families, 2 conditions",
       "seconds": 0,
@@ -374,7 +384,7 @@
       "notes": "Appendix. Use for questions only.\n\nSupplementary graph from this development stage. Read the units and legend on the original figure. These results belong to the indicated run and should not be mixed with the final 100-trial-per-cell study.\n\nSource: results/motion_generalization_pilot/representatives/s_turn_nominal.png"
     },
     {
-      "number": 47,
+      "number": 48,
       "title": "Representative drive: straight combined",
       "stage": "Pilot: 2 trials per cell, 2 motion families, 2 conditions",
       "seconds": 0,
@@ -382,7 +392,7 @@
       "notes": "Appendix. Use for questions only.\n\nSupplementary graph from this development stage. Read the units and legend on the original figure. These results belong to the indicated run and should not be mixed with the final 100-trial-per-cell study.\n\nSource: results/motion_generalization_pilot/representatives/straight_combined.png"
     },
     {
-      "number": 48,
+      "number": 49,
       "title": "Representative drive: straight nominal",
       "stage": "Pilot: 2 trials per cell, 2 motion families, 2 conditions",
       "seconds": 0,
@@ -403,7 +413,7 @@
       "file": "results/motion_generalization/ate_by_family.png",
       "sha256": "a10435e8d5ed2f00cca7d2616535d50e4fdee4c7298a5ed6a010999168936391",
       "slides": [
-        14
+        15
       ],
       "embeddedSource": "results/motion_generalization/ate_by_family.png"
     },
@@ -411,11 +421,11 @@
       "file": "results/motion_generalization/ate_by_family_condition.png",
       "sha256": "14c316aebd788c237c1e9bfc5e181dfdea4301a68c3a8be6dee3a30d173bb34e",
       "slides": [
-        15,
         16,
         17,
         18,
-        19
+        19,
+        20
       ],
       "embeddedSource": "results/motion_generalization/ate_by_family_condition.png"
     },
@@ -439,7 +449,7 @@
       "file": "results/motion_generalization/representatives/mixed_reference_combined.png",
       "sha256": "6553b8aa3520706c8d30413623b2f5a4f26cdd55dd585a41a1c6969e76b9827a",
       "slides": [
-        20
+        21
       ],
       "embeddedSource": "results/motion_generalization/representatives/mixed_reference_combined.png"
     },
@@ -447,7 +457,7 @@
       "file": "results/motion_generalization/representatives/mixed_reference_nominal.png",
       "sha256": "60adff9bcf941ce1dd824837ff05d29989e83ecdeca422e82a247075b31bc005",
       "slides": [
-        21
+        22
       ],
       "embeddedSource": "results/motion_generalization/representatives/mixed_reference_nominal.png"
     },
@@ -455,7 +465,7 @@
       "file": "results/motion_generalization/representatives/straight_combined.png",
       "sha256": "34e646011f9668cfa0f3b4af7baf689f6e1916980a4572941fa1432d8f4187be",
       "slides": [
-        22
+        23
       ],
       "embeddedSource": "results/motion_generalization/representatives/straight_combined.png"
     },
@@ -463,7 +473,7 @@
       "file": "results/motion_generalization/representatives/straight_nominal.png",
       "sha256": "798a6653c415a43c29e3f71c4360110a625de3ae4e934e2474a47bc47cc023f8",
       "slides": [
-        23
+        24
       ],
       "embeddedSource": "results/motion_generalization/representatives/straight_nominal.png"
     },
@@ -471,7 +481,7 @@
       "file": "results/motion_generalization/representatives/variable_speed_combined.png",
       "sha256": "abb5339b78ad044c066abe56c2f2bb92a7118cb3b8440aa627751fe5bbdcd707",
       "slides": [
-        24
+        25
       ],
       "embeddedSource": "results/motion_generalization/representatives/variable_speed_combined.png"
     },
@@ -479,7 +489,7 @@
       "file": "results/motion_generalization/representatives/variable_speed_nominal.png",
       "sha256": "05826438463349284f009630288e687a876d5dbe0c2549adca0744c283fa04f6",
       "slides": [
-        25
+        26
       ],
       "embeddedSource": "results/motion_generalization/representatives/variable_speed_nominal.png"
     },
@@ -495,7 +505,7 @@
       "file": "results/motion_generalization_default_check/error_comparison.png",
       "sha256": "e430635370e8b28ad619931a0cc6547056105b292b436bf4b12107bbd3118be8",
       "slides": [
-        13
+        14
       ],
       "embeddedSource": "results/update2/error_comparison.png"
     },
@@ -519,7 +529,7 @@
       "file": "results/motion_generalization_pilot/ate_by_family.png",
       "sha256": "841834c52f3b8376d32a36cc31202c34a6956399f87a7892cff8f406d8e3fec8",
       "slides": [
-        41
+        42
       ],
       "embeddedSource": "results/motion_generalization_pilot/ate_by_family.png"
     },
@@ -527,8 +537,8 @@
       "file": "results/motion_generalization_pilot/ate_by_family_condition.png",
       "sha256": "8cc92be89842173088cef1ab0b97b7c3eaba46e56341449819fb31dc53bc3d04",
       "slides": [
-        43,
-        44
+        44,
+        45
       ],
       "embeddedSource": "results/motion_generalization_pilot/ate_by_family_condition.png"
     },
@@ -536,7 +546,7 @@
       "file": "results/motion_generalization_pilot/ate_summary.png",
       "sha256": "5695dc6e78fd490b6d4e60f95acff3a07e1d15b74a58b216f53ab92887d22166",
       "slides": [
-        40
+        41
       ],
       "embeddedSource": "results/motion_generalization_pilot/ate_summary.png"
     },
@@ -544,7 +554,7 @@
       "file": "results/motion_generalization_pilot/generalization_heatmap.png",
       "sha256": "84cfbbee24ada8c07c7a125b92994c741a3b53f0f6488ebb99ccad9967d10bfd",
       "slides": [
-        42
+        43
       ],
       "embeddedSource": "results/motion_generalization_pilot/generalization_heatmap.png"
     },
@@ -552,7 +562,7 @@
       "file": "results/motion_generalization_pilot/representatives/s_turn_combined.png",
       "sha256": "963740877413641416e626fe113be0bfa393cfa761703711c49af513d84a71ef",
       "slides": [
-        45
+        46
       ],
       "embeddedSource": "results/motion_generalization_pilot/representatives/s_turn_combined.png"
     },
@@ -560,7 +570,7 @@
       "file": "results/motion_generalization_pilot/representatives/s_turn_nominal.png",
       "sha256": "8ec0607c3a3447f3e20a433f51c1d1c76e0af82d464db3f4bdea366707f943df",
       "slides": [
-        46
+        47
       ],
       "embeddedSource": "results/motion_generalization_pilot/representatives/s_turn_nominal.png"
     },
@@ -568,7 +578,7 @@
       "file": "results/motion_generalization_pilot/representatives/straight_combined.png",
       "sha256": "c91d3b800ae3ae118ae6d7a3ed66ed1dfc1c7f4cd5a19a8d494b8a9c6bc3b16d",
       "slides": [
-        47
+        48
       ],
       "embeddedSource": "results/motion_generalization_pilot/representatives/straight_combined.png"
     },
@@ -576,7 +586,7 @@
       "file": "results/motion_generalization_pilot/representatives/straight_nominal.png",
       "sha256": "f509de819bcd9d9bec2a9519e9e7fe83269fa584d88283ce7e65bd318a074782",
       "slides": [
-        48
+        49
       ],
       "embeddedSource": "results/motion_generalization_pilot/representatives/straight_nominal.png"
     },
@@ -584,7 +594,7 @@
       "file": "results/motion_generalization_validation50/ate_by_family.png",
       "sha256": "0d6f2a2f0631edae2f401ec96783d8901094e3b012b4c212a43864f56d57c606",
       "slides": [
-        27
+        28
       ],
       "embeddedSource": "results/motion_generalization_validation50/ate_by_family.png"
     },
@@ -592,11 +602,11 @@
       "file": "results/motion_generalization_validation50/ate_by_family_condition.png",
       "sha256": "9a2bbce476566ee7b41f5456a29bb40fc883dea68d7f68d0163308dfcb3e2cb2",
       "slides": [
-        29,
         30,
         31,
         32,
-        33
+        33,
+        34
       ],
       "embeddedSource": "results/motion_generalization_validation50/ate_by_family_condition.png"
     },
@@ -604,7 +614,7 @@
       "file": "results/motion_generalization_validation50/ate_summary.png",
       "sha256": "097b05d117e80365a609f7f24ede1b89c9fc053329ea8b360ccc7ba0a361dba0",
       "slides": [
-        26
+        27
       ],
       "embeddedSource": "results/motion_generalization_validation50/ate_summary.png"
     },
@@ -612,7 +622,7 @@
       "file": "results/motion_generalization_validation50/generalization_heatmap.png",
       "sha256": "ee17af4ceffb9e41ae274cfd4cb4ff13376f1c7488687d7081500db83c574f4b",
       "slides": [
-        28
+        29
       ],
       "embeddedSource": "results/motion_generalization_validation50/generalization_heatmap.png"
     },
@@ -620,7 +630,7 @@
       "file": "results/motion_generalization_validation50/representatives/mixed_reference_combined.png",
       "sha256": "5f5640e62b6a73066bb93f56f4360952a73916e89d62728899190c2ba95afa7f",
       "slides": [
-        34
+        35
       ],
       "embeddedSource": "results/motion_generalization_validation50/representatives/mixed_reference_combined.png"
     },
@@ -628,7 +638,7 @@
       "file": "results/motion_generalization_validation50/representatives/mixed_reference_nominal.png",
       "sha256": "732ac9949eb606a5eb44446dc3434017d72a53c5c24ae140c5e263599c3a188a",
       "slides": [
-        35
+        36
       ],
       "embeddedSource": "results/motion_generalization_validation50/representatives/mixed_reference_nominal.png"
     },
@@ -636,7 +646,7 @@
       "file": "results/motion_generalization_validation50/representatives/straight_combined.png",
       "sha256": "57651432a0fb840209915b65461429dcb94eeeda01b04b61b388409ed4f51b0e",
       "slides": [
-        36
+        37
       ],
       "embeddedSource": "results/motion_generalization_validation50/representatives/straight_combined.png"
     },
@@ -644,7 +654,7 @@
       "file": "results/motion_generalization_validation50/representatives/straight_nominal.png",
       "sha256": "282aac32facac9e94b5ff91a2b6f0793c80d9984f99d9fe5909afd9e588e6135",
       "slides": [
-        37
+        38
       ],
       "embeddedSource": "results/motion_generalization_validation50/representatives/straight_nominal.png"
     },
@@ -652,7 +662,7 @@
       "file": "results/motion_generalization_validation50/representatives/variable_speed_combined.png",
       "sha256": "b1b4620f9c4c8026c930665e6258db728d0bef724c119bfca64cd2a06e7e41e9",
       "slides": [
-        38
+        39
       ],
       "embeddedSource": "results/motion_generalization_validation50/representatives/variable_speed_combined.png"
     },
@@ -660,7 +670,7 @@
       "file": "results/motion_generalization_validation50/representatives/variable_speed_nominal.png",
       "sha256": "4667370deeb8de68281b4c2b531c5a2d967cf363a19a79972683eece6dbd73a8",
       "slides": [
-        39
+        40
       ],
       "embeddedSource": "results/motion_generalization_validation50/representatives/variable_speed_nominal.png"
     },
@@ -692,7 +702,7 @@
       "file": "results/update1/yaw_error.png",
       "sha256": "451fac1f6afd7bd942382f3561e3ef2d9d0b48271e6d07abf64abb040b7a7e9e",
       "slides": [
-        12
+        13
       ],
       "embeddedSource": "results/update1/yaw_error.png"
     },
@@ -708,7 +718,7 @@
       "file": "results/update2/error_comparison.png",
       "sha256": "e430635370e8b28ad619931a0cc6547056105b292b436bf4b12107bbd3118be8",
       "slides": [
-        13
+        14
       ],
       "embeddedSource": "results/update2/error_comparison.png"
     },
