@@ -89,16 +89,28 @@ text(s,'Small errors in turning accumulate over time.',620,620,1210,90,37,muted)
 text(s,'Fixed confidence can keep trusting a bad measurement.',90,810,1740,90,46,blue,true);
 text(s,'Our test: can adapting wheel and visual confidence reduce position drift?',90,935,1740,80,33,ink);
 
-s=add('A controlled rover simulation','Update 1: establish the baseline',45,
-  'We began with a controlled environment where we know the true path. The simulator runs a planar rover for 60 seconds at 20 measurements per second. We add imperfect wheel and gyro measurements, then ask the estimator to recover the motion. The plots show that even a clean-looking drive produces measurements that differ from the truth. Knowing the true trajectory lets us measure the error directly. This gave us a reproducible baseline before we introduced more difficult sensor failures.',
-  'results/update1/sensor_measurements.png; src/rover_odometry/config.py; src/rover_odometry/simulation.py.');
-text(s,'Known motion',75,310,445,65,42,ink,true);
-text(s,'Imperfect measurements',75,440,440,110,39,ink,true);
-text(s,'Estimated path',75,615,440,65,42,ink,true);
-text(s,'60 seconds at 20 Hz',75,815,440,60,31,muted);
-await graph(s,'results/update1/sensor_measurements.png',545,195,1300,800);
+s=add('How we generate the reference path','Update 1: define the motion, then calculate the true position',35,
+  'We generate the reference path from a motion recipe. Forward speed varies around 0.46 meters per second, while a changing turn rate and deliberate steering intervals produce left and right turns. Every 0.05 seconds, we update the heading and move the rover forward using the heading halfway through the step. Over 60 seconds, that produces 1,201 known positions and headings. Later, we expand this recipe to ten motion families and vary their parameters with reproducible random seeds.',
+  'src/rover_odometry/simulation.py, generate_ground_truth and _motion_profile; src/rover_odometry/config.py, SimulationConfig. Seeded family variations scale speed and turn rate by 0.85–1.15, vary phase by ±0.3 rad and timing shift by ±0.025 of duration where the profile uses those parameters. The original unseeded reference path is deterministic.');
+text(s,'1. Define the motion',90,285,570,70,43,ink,true);
+text(s,'Vary forward speed around 0.46 m/s.\nUse left and right steering intervals.',710,290,1120,135,37,muted);
+text(s,'2. Integrate each step',90,485,570,70,43,ink,true);
+text(s,'Update heading from turn rate.\nMove forward using the heading halfway through the step.',710,490,1120,150,35,muted);
+text(s,'3. Keep the reference',90,715,570,70,43,ink,true);
+text(s,'Record x, y and heading for 60 seconds.\nSampling every 0.05 s gives 1,201 points.',710,720,1120,140,37,muted);
+text(s,'Later: ten motion families with seeded variations in speed and steering',90,940,1740,70,32,blue,true);
 
-s=add('Wheel–IMU fusion improved the first baseline','Update 1: wheel odometry compared with a Kalman filter',50,
+s=add('How we create imperfect sensor measurements','Update 1: add configured synthetic errors to the true motion',35,
+  'Once we know the true motion, we synthesize what each sensor would report. Wheel readings receive a small scale error and Gaussian noise. The gyro receives Gaussian noise plus a constant bias sampled once per run. Noise changes at each sample, whereas that bias shifts the gyro readings throughout the run. A fixed random seed makes the experiment repeatable. Both estimators receive the same generated measurements. We use the true path to measure error, without giving the estimator truth corrections during the drive.',
+  'results/update1/sensor_measurements.png; src/rover_odometry/sensors.py, simulate_sensors; src/rover_odometry/config.py, SensorConfig; README.md. Nominal wheel speed noise standard deviation 0.018 m/s, wheel speed scale error 0.008, gyro noise standard deviation 0.008 rad/s, gyro bias sampled from N(0.012, 0.003²) rad/s. Ground truth initializes and evaluates the estimators.');
+text(s,'Wheel readings',75,295,550,60,40,ink,true);
+text(s,'True motion + scale error\n+ Gaussian noise',75,375,550,115,33,muted);
+text(s,'Gyro readings',75,565,550,60,40,ink,true);
+text(s,'True turn rate + fixed bias\n+ Gaussian noise',75,645,550,115,33,muted);
+text(s,'Noise varies each sample.\nBias persists across the run.',75,825,550,115,31,blue,true);
+await graph(s,'results/update1/sensor_measurements.png',650,195,1205,800);
+
+s=add('Wheel–IMU fusion improved the first baseline','Update 1: wheel odometry compared with a Kalman filter',40,
   'The first implementation compared wheel-only odometry with a filter that fused wheel and inertial measurements. The trajectory plot shows the estimate staying closer to the known path, and the error plot shows how the difference accumulates over time. Position root-mean-square error dropped from about 0.628 meters to 0.217 meters in this development run, a reduction of roughly 65 percent. This was a single seeded run used while developing the baseline. It established that fusion could help, but it did not yet establish robustness to changing sensor reliability.',
   'results/update1/metrics.json; trajectory_comparison.png; position_error.png. ATE means position RMSE against ground truth.');
 await graph(s,'results/update1/trajectory_comparison.png',65,205,900,640);
@@ -106,12 +118,19 @@ await graph(s,'results/update1/position_error.png',980,205,875,640);
 text(s,'0.628 m wheel only',90,890,800,65,43,muted);
 text(s,'0.217 m wheel + IMU',1010,890,800,65,43,blue,true);
 
-s=add('Sensor reliability changes during a drive','Update 2: add simulated visual odometry and controlled degradation',45,
-  'Next we added simulated visual-odometry measurements and failure conditions. We tested nominal operation, wheel slip, visual degradation, inertial degradation, and a combination of those problems. This plot shows when the disturbances occur during one combined run. The challenge is that a sensor can be useful at one moment and misleading at another. A fixed-confidence filter keeps the same assumptions throughout the drive. We therefore added a way to change the confidence assigned to wheel and visual measurements as evidence of trouble appears.',
-  'results/update2/sensor_degradation.png; src/rover_odometry/sensors.py. Visual odometry and its quality signal are simulated, not extracted from camera images.');
-await graph(s,'results/update2/sensor_degradation.png');
+s=add('How we simulate sensor failures','Update 2: inject timed disturbances into the measurements',45,
+  'Next we added simulated visual odometry, then imposed failures during selected parts of the drive. From 15 to 27 seconds, wheel slip scales the wheel readings upward. Visual degradation adds noise and bias, randomly drops measurements, and lowers the simulated quality signal. Inertial degradation adds noise and a growing bias during its interval. We test each failure separately and in combination, alongside nominal operation. The simulator knows these intervals, but the estimator does not. It must respond to measurement disagreement and the available visual quality signal. These are synthetic measurements, not processed camera images.',
+  'results/update2/sensor_degradation.png; src/rover_odometry/sensors.py; src/rover_odometry/config.py, scenario_config. At severity 1: wheel slip coefficients 0.32 velocity and 0.22 yaw rate with a shaped profile; visual noise standard deviations ×6, dropout probability 0.45, biases +0.055 m/s and −0.030 rad/s; IMU noise standard deviation ×5 and bias ramp up to 0.018 rad/s within the interval. Interval fractions: wheel 0.25–0.45, visual 0.42–0.72, IMU 0.55–0.85. Visual quality is synthetic.');
+text(s,'Wheel slip: 15–27 s',75,280,600,65,38,ink,true);
+text(s,'Scale the wheel readings.',75,355,600,70,32,muted);
+text(s,'Vision: 25.2–43.2 s',75,485,600,65,38,ink,true);
+text(s,'Add noise and bias.\nRandomly drop measurements.',75,560,600,120,32,muted);
+text(s,'IMU: 33–51 s',75,735,600,65,38,ink,true);
+text(s,'Add noise and a growing bias.',75,810,600,85,32,muted);
+text(s,'Failure schedule hidden\nfrom the estimator',75,935,600,90,30,blue,true);
+await graph(s,'results/update2/sensor_degradation.png',680,195,1175,800);
 
-s=add('Adaptive confidence kept the estimate closer','Update 2: one combined-degradation run',65,
+s=add('Adaptive confidence kept the estimate closer','Update 2: one combined-degradation run',55,
   'Here are the four estimators on the same simulated drive: wheel only, wheel with inertial fusion, fixed wheel–inertial–visual fusion, and the adaptive version. The important comparison is between the last two because they receive the same sensors. Adding a measurement does not automatically help if the filter trusts it too much during a failure. In this example, the fixed three-sensor filter drifts substantially away from the true path. The adaptive filter stays much closer. Position RMSE falls from 2.609 meters to 0.643 meters. That is a useful illustration of the mechanism, but it is still one seeded example. The next step was to test whether the advantage survives repeated trials.',
   'results/update2/metrics.json; results/update2/trajectory_comparison.png. Seed 7, combined scenario.');
 text(s,'Fixed confidence',75,345,455,55,33,muted);
@@ -133,10 +152,10 @@ s=add('The benefit persisted across 500 trials','Repeated trials: 100 runs for e
 await graph(s,'results/monte_carlo/ate_summary.png');
 
 // The original native scatter charts retain their workbook data and formatting.
-gallery.moveTo(9);
+gallery.moveTo(10);
 const galleryNotes='Timing: 45 seconds. Main talk.\n\nWe expanded the simulator to ten motion families, shown here as generated ground-truth paths. They include straighter motion, sustained and alternating turns, stopping and starting, and changes in speed. Each path lasts 60 seconds. The final study uses 100 trials for every combination of ten families and five sensor conditions, giving 5,000 paired trials. We kept the adaptive parameters fixed throughout this evaluation. These examples are nominal trial zero, selected without looking at estimator performance. The stopping behavior is temporal, so its timing is not visible from the spatial curve alone.\n\nSource: results/trajectory_gallery/trajectories.json; results/motion_generalization/run_manifest.json. The native charts display every fourth sample, including both endpoints, with six decimal places. Full-precision source positions remain in the JSON.';
 gallery.speakerNotes.textFrame.setText(galleryNotes);
-entries.push({number:10,title:'Ten motion families expanded the test',stage:'Expanded study: 5,000 paired trials',seconds:45,source:'results/trajectory_gallery/trajectories.json',notes:galleryNotes});
+entries.push({number:11,title:'Ten motion families expanded the test',stage:'Expanded study: 5,000 paired trials',seconds:45,source:'results/trajectory_gallery/trajectories.json',notes:galleryNotes});
 
 s=add('Adaptive fusion reduced error in the expanded study','Final study: 10 motion families × 5 conditions × 100 trials',55,
   'This is the expanded result, pooled across all ten motion families. The clearest benefits remain in the conditions that affect wheel and visual measurements. Mean paired percentage improvement over fixed three-sensor fusion is about 46 percent for wheel slip, 85 percent for visual degradation, and 69 percent for the combined condition. Nominal and inertial-only differences remain small. These percentages average the improvement within each matched trial. They are a different calculation from dividing the overall average errors. The bars show the average errors for all four methods. The pattern agrees with the mechanism, while the next plot checks whether pooling hides weak motion families.',
@@ -170,7 +189,7 @@ text(s,'Thank you',100,390,1700,150,108,ink,true);
 text(s,'Questions?',110,590,1700,75,44,muted);
 const closingNotes='Timing: 10 seconds. Closing.\n\nThank you. I would be happy to take questions.';
 s.speakerNotes.textFrame.setText(closingNotes);
-entries.push({number:14,title:'Thank you',stage:'Closing',seconds:10,source:'',notes:closingNotes});
+entries.push({number:15,title:'Thank you',stage:'Closing',seconds:10,source:'',notes:closingNotes});
 
 // Each original graph appears once, except tall multi-panel figures, whose
 // condition panels occupy separate slides while retaining the original PNG.
@@ -235,8 +254,8 @@ async function inventory(dir) {
   }
 }
 await inventory('results');
-const duration=entries.slice(0,14).reduce((sum,x)=>sum+x.seconds,0);
-if(duration!==580 || entries.length!==51) throw new Error(`Unexpected talk structure: ${entries.length} slides, ${duration} seconds`);
+const duration=entries.slice(0,15).reduce((sum,x)=>sum+x.seconds,0);
+if(duration!==585 || entries.length!==52) throw new Error(`Unexpected talk structure: ${entries.length} slides, ${duration} seconds`);
 const candidate=path.join(build,'candidate.pptx');
 await (await PresentationFile.exportPptx(p)).save(candidate);
 const cropsPath=path.join(build,'crops.json');
@@ -244,9 +263,9 @@ await fs.writeFile(cropsPath,JSON.stringify(cropRepairs));
 execFileSync(path.join(runtime,'python/bin/python3'),[
   path.join(root,'scripts/preserve_trajectory_chart_parts.py'),
   path.join(root,'output/presentations/Trajectory_Families.pptx'),candidate,cropsPath],{stdio:'inherit'});
-const final=process.env.ROVER_DECK_OUTPUT ?? path.join(root,'output/presentations/Rover_Odometry_Research_Final_v3.pptx');
+const final=process.env.ROVER_DECK_OUTPUT ?? path.join(root,'output/presentations/Rover_Odometry_Research_Final_v4.pptx');
 await finalizePresentation({workspaceDir:root,candidatePath:candidate,finalPath:final,
-  explicitTotalSlideCount:entries.length,requiredNativeChartOwnerSlides:[10],
+  explicitTotalSlideCount:entries.length,requiredNativeChartOwnerSlides:[11],
   pythonExecutable:path.join(runtime,'python/bin/python3'),
   integrityValidatorPath:path.join(skill,'container_tools/inspect_presentation_package_integrity.py'),
   layoutValidatorPath:path.join(skill,'container_tools/inspect_presentation_layout_geometry.py'),
@@ -254,6 +273,6 @@ await finalizePresentation({workspaceDir:root,candidatePath:candidate,finalPath:
   fontPolicy:{basis:'design',families:[font]},verifyArtifactToolImport:true,
   receiptPath:path.join(build,`${path.basename(final)}.validation.json`)});
 await fs.writeFile(path.join(root,'output/presentations/Rover_Odometry_Research_manifest.json'),JSON.stringify({
-  mainSlides:14,researchSlides:13,closingSlides:1,appendixSlides:entries.length-14,mainTalkSeconds:duration,
+  mainSlides:15,researchSlides:14,closingSlides:1,appendixSlides:entries.length-15,mainTalkSeconds:duration,
   uniqueScientificGraphs:hashes.size,sourceGraphFiles:coverage.length,slides:entries,graphCoverage:coverage},null,2)+'\n');
 console.log(final);
