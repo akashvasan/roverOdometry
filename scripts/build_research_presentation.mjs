@@ -61,11 +61,33 @@ async function graph(s, file, x=80,y=205,w=1760,h=785,crop) {
   used.set(file,[...(used.get(file)??[]),n]);
 }
 text(gallery,'Green: start     Red: finish     Axes: x and y (m)     Individual panel limits',60,163,1800,28,22,muted);
-let s=add('Rover localization when sensors disagree','Akash Vasan',25,
-  'If the wheels spin but the rover barely moves, which sensor should it trust? That question motivated this project. I will walk through how the code developed, from a simple simulation to an adaptive sensor-fusion filter, and then show what happened when we tested it across thousands of simulated drives.',
-  'Project proposal and results/update1 through results/motion_generalization.');
-text(s,'How should a rover change its trust\nwhen sensor quality changes?',100,345,1680,230,72,ink,true);
-text(s,'A simulation study of wheel, inertial and visual odometry',105,700,1690,65,36,muted);
+let s=p.slides.add({width:1920,height:1080});
+s.background.fill='#FFFFFF';
+text(s,'Rover localization\nwhen sensors disagree',100,330,1720,230,82,ink,true);
+text(s,'Akash Vasan',110,635,1700,75,42,muted);
+const openingNotes='Timing: 10 seconds. Main talk.\n\nI am Akash Vasan. This project studies how a rover can estimate its motion when its sensors become unreliable.';
+s.speakerNotes.textFrame.setText(openingNotes);
+entries.push({number:1,title:'Rover localization when sensors disagree',stage:'Akash Vasan',seconds:10,source:'',notes:openingNotes});
+
+s=p.slides.add({width:1920,height:1080});
+s.background.fill='#FFFFFF';
+text(s,'How should a rover change its trust\nwhen sensor quality changes?',100,345,1720,250,76,ink,true);
+const questionNotes='Timing: 20 seconds. Main talk.\n\nImagine the wheels spinning while the rover barely moves. The wheel sensor reports motion, but another sensor may disagree. Which measurement should the rover trust, and how should that trust change during the drive? That is the main question behind this project.';
+s.speakerNotes.textFrame.setText(questionNotes);
+entries.push({number:2,title:'How should a rover change its trust when sensor quality changes?',stage:'Research question',seconds:20,source:'README.md; src/rover_odometry/sensors.py',notes:questionNotes});
+
+s=add('Why rover position estimates drift',
+  'Odometry estimates position and heading by accumulating motion measurements',40,
+  'The practical problem is keeping track of where the rover is and which way it faces. Odometry builds that estimate from small measurements of movement. Wheel slip can make the wheels report more travel than the rover actually makes. Visual measurements can become noisy or disappear, and gyro bias can distort the estimate of a turn. Those errors accumulate into a wrong path. Fixed confidence can keep giving a faulty sensor too much influence. We test whether changing wheel and visual confidence during a drive reduces that drift. The estimator receives no ground-truth corrections while driving.',
+  'README.md, baseline and Update 2 descriptions; src/rover_odometry/sensors.py; src/rover_odometry/estimators.py. The displayed failure modes describe the simulated sensor model.');
+text(s,'Wheel slip',90,295,470,70,43,ink,true);
+text(s,'Wheel rotation can overstate actual travel.',620,300,1210,90,37,muted);
+text(s,'Visual degradation',90,455,500,70,43,ink,true);
+text(s,'Motion estimates become noisy or unavailable.',620,460,1210,90,37,muted);
+text(s,'Gyro bias',90,615,470,70,43,ink,true);
+text(s,'Small errors in turning accumulate over time.',620,620,1210,90,37,muted);
+text(s,'Fixed confidence can keep trusting a bad measurement.',90,810,1740,90,46,blue,true);
+text(s,'Our test: can adapting wheel and visual confidence reduce position drift?',90,935,1740,80,33,ink);
 
 s=add('A controlled rover simulation','Update 1: establish the baseline',45,
   'We began with a controlled environment where we know the true path. The simulator runs a planar rover for 60 seconds at 20 measurements per second. We add imperfect wheel and gyro measurements, then ask the estimator to recover the motion. The plots show that even a clean-looking drive produces measurements that differ from the truth. Knowing the true trajectory lets us measure the error directly. This gave us a reproducible baseline before we introduced more difficult sensor failures.',
@@ -111,10 +133,10 @@ s=add('The benefit persisted across 500 trials','Repeated trials: 100 runs for e
 await graph(s,'results/monte_carlo/ate_summary.png');
 
 // The original native scatter charts retain their workbook data and formatting.
-gallery.moveTo(7);
+gallery.moveTo(9);
 const galleryNotes='Timing: 45 seconds. Main talk.\n\nWe expanded the simulator to ten motion families, shown here as generated ground-truth paths. They include straighter motion, sustained and alternating turns, stopping and starting, and changes in speed. Each path lasts 60 seconds. The final study uses 100 trials for every combination of ten families and five sensor conditions, giving 5,000 paired trials. We kept the adaptive parameters fixed throughout this evaluation. These examples are nominal trial zero, selected without looking at estimator performance. The stopping behavior is temporal, so its timing is not visible from the spatial curve alone.\n\nSource: results/trajectory_gallery/trajectories.json; results/motion_generalization/run_manifest.json. The native charts display every fourth sample, including both endpoints, with six decimal places. Full-precision source positions remain in the JSON.';
 gallery.speakerNotes.textFrame.setText(galleryNotes);
-entries.push({number:8,title:'Ten motion families expanded the test',stage:'Expanded study: 5,000 paired trials',seconds:45,source:'results/trajectory_gallery/trajectories.json',notes:galleryNotes});
+entries.push({number:10,title:'Ten motion families expanded the test',stage:'Expanded study: 5,000 paired trials',seconds:45,source:'results/trajectory_gallery/trajectories.json',notes:galleryNotes});
 
 s=add('Adaptive fusion reduced error in the expanded study','Final study: 10 motion families × 5 conditions × 100 trials',55,
   'This is the expanded result, pooled across all ten motion families. The clearest benefits remain in the conditions that affect wheel and visual measurements. Mean paired percentage improvement over fixed three-sensor fusion is about 46 percent for wheel slip, 85 percent for visual degradation, and 69 percent for the combined condition. Nominal and inertial-only differences remain small. These percentages average the improvement within each matched trial. They are a different calculation from dividing the overall average errors. The bars show the average errors for all four methods. The pattern agrees with the mechanism, while the next plot checks whether pooling hides weak motion families.',
@@ -148,7 +170,7 @@ text(s,'Thank you',100,390,1700,150,108,ink,true);
 text(s,'Questions?',110,590,1700,75,44,muted);
 const closingNotes='Timing: 10 seconds. Closing.\n\nThank you. I would be happy to take questions.';
 s.speakerNotes.textFrame.setText(closingNotes);
-entries.push({number:12,title:'Thank you',stage:'Closing',seconds:10,source:'',notes:closingNotes});
+entries.push({number:14,title:'Thank you',stage:'Closing',seconds:10,source:'',notes:closingNotes});
 
 // Each original graph appears once, except tall multi-panel figures, whose
 // condition panels occupy separate slides while retaining the original PNG.
@@ -213,8 +235,8 @@ async function inventory(dir) {
   }
 }
 await inventory('results');
-const duration=entries.slice(0,12).reduce((sum,x)=>sum+x.seconds,0);
-if(duration!==535 || entries.length!==49) throw new Error(`Unexpected talk structure: ${entries.length} slides, ${duration} seconds`);
+const duration=entries.slice(0,14).reduce((sum,x)=>sum+x.seconds,0);
+if(duration!==580 || entries.length!==51) throw new Error(`Unexpected talk structure: ${entries.length} slides, ${duration} seconds`);
 const candidate=path.join(build,'candidate.pptx');
 await (await PresentationFile.exportPptx(p)).save(candidate);
 const cropsPath=path.join(build,'crops.json');
@@ -222,9 +244,9 @@ await fs.writeFile(cropsPath,JSON.stringify(cropRepairs));
 execFileSync(path.join(runtime,'python/bin/python3'),[
   path.join(root,'scripts/preserve_trajectory_chart_parts.py'),
   path.join(root,'output/presentations/Trajectory_Families.pptx'),candidate,cropsPath],{stdio:'inherit'});
-const final=process.env.ROVER_DECK_OUTPUT ?? path.join(root,'output/presentations/Rover_Odometry_Research_Final_v2.pptx');
+const final=process.env.ROVER_DECK_OUTPUT ?? path.join(root,'output/presentations/Rover_Odometry_Research_Final_v3.pptx');
 await finalizePresentation({workspaceDir:root,candidatePath:candidate,finalPath:final,
-  explicitTotalSlideCount:entries.length,requiredNativeChartOwnerSlides:[8],
+  explicitTotalSlideCount:entries.length,requiredNativeChartOwnerSlides:[10],
   pythonExecutable:path.join(runtime,'python/bin/python3'),
   integrityValidatorPath:path.join(skill,'container_tools/inspect_presentation_package_integrity.py'),
   layoutValidatorPath:path.join(skill,'container_tools/inspect_presentation_layout_geometry.py'),
@@ -232,6 +254,6 @@ await finalizePresentation({workspaceDir:root,candidatePath:candidate,finalPath:
   fontPolicy:{basis:'design',families:[font]},verifyArtifactToolImport:true,
   receiptPath:path.join(build,`${path.basename(final)}.validation.json`)});
 await fs.writeFile(path.join(root,'output/presentations/Rover_Odometry_Research_manifest.json'),JSON.stringify({
-  mainSlides:12,researchSlides:11,closingSlides:1,appendixSlides:entries.length-12,mainTalkSeconds:duration,
+  mainSlides:14,researchSlides:13,closingSlides:1,appendixSlides:entries.length-14,mainTalkSeconds:duration,
   uniqueScientificGraphs:hashes.size,sourceGraphFiles:coverage.length,slides:entries,graphCoverage:coverage},null,2)+'\n');
 console.log(final);
