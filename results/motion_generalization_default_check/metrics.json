@@ -1,0 +1,124 @@
+{
+  "seed": 7,
+  "trajectory": {
+    "trajectory_family": "mixed_reference",
+    "trajectory_seed": null,
+    "trajectory_parameters": {
+      "speed_scale": 1.0,
+      "turn_rate_scale": 1.0,
+      "phase_rad": 0.0,
+      "timing_shift_fraction": 0.0
+    },
+    "duration_s": 60.0,
+    "requested_duration_s": 60.0,
+    "dt_s": 0.05,
+    "path_length_m": 27.83514830596149,
+    "initial_pose": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "duration_s": 60.0,
+  "dt_s": 0.05,
+  "simulation_config": {
+    "duration_s": 60.0,
+    "dt_s": 0.05,
+    "initial_x_m": 0.0,
+    "initial_y_m": 0.0,
+    "initial_yaw_rad": 0.0
+  },
+  "sensor_config": {
+    "wheel_velocity_std_mps": 0.018,
+    "wheel_velocity_scale_error": 0.008,
+    "wheel_yaw_rate_std_rps": 0.06,
+    "wheel_yaw_rate_scale_error": 0.04,
+    "imu_yaw_rate_std_rps": 0.008,
+    "imu_bias_mean_rps": 0.012,
+    "imu_bias_std_rps": 0.003,
+    "vo_velocity_std_mps": 0.028,
+    "vo_yaw_rate_std_rps": 0.018
+  },
+  "filter_config": {
+    "initial_position_std_m": 0.01,
+    "initial_yaw_std_rad": 0.01,
+    "initial_velocity_std_mps": 0.1,
+    "initial_yaw_rate_std_rps": 0.1,
+    "initial_gyro_bias_std_rps": 0.006,
+    "gyro_bias_calibration_duration_s": 2.0,
+    "process_position_std_m": 0.002,
+    "process_yaw_std_rad": 0.002,
+    "process_velocity_std_mps": 0.08,
+    "process_yaw_rate_std_rps": 0.08,
+    "process_gyro_bias_std_rps": 5e-05
+  },
+  "scenario_config": {
+    "name": "combined",
+    "severity": 1.0,
+    "wheel_start_fraction": 0.25,
+    "wheel_end_fraction": 0.45,
+    "wheel_velocity_slip_fraction": 0.32,
+    "wheel_yaw_rate_slip_fraction": 0.22,
+    "visual_start_fraction": 0.42,
+    "visual_end_fraction": 0.72,
+    "vo_noise_multiplier": 6.0,
+    "vo_dropout_probability": 0.45,
+    "vo_velocity_bias_mps": 0.055,
+    "vo_yaw_rate_bias_rps": -0.03,
+    "imu_start_fraction": 0.55,
+    "imu_end_fraction": 0.85,
+    "imu_noise_multiplier": 5.0,
+    "imu_bias_drift_rps": 0.018
+  },
+  "adaptive_config": {
+    "residual_threshold_sigma": 2.0,
+    "visual_quality_threshold": 0.75,
+    "smoothing_time_constant_s": 0.6,
+    "wheel_alpha": 2.5,
+    "visual_alpha": 3.0,
+    "maximum_covariance_scale": 80.0
+  },
+  "simulated_imu_bias_rps": 0.012003690460072448,
+  "estimators": {
+    "wheel_only": {
+      "ate_rmse_m": 1.9254611698957693,
+      "mean_position_error_m": 1.5835347093394039,
+      "final_position_error_m": 3.193225171114109,
+      "relative_final_drift_percent": 11.471917217808434,
+      "yaw_rmse_deg": 5.498391272517096,
+      "final_yaw_error_deg": 5.738686056672899,
+      "peak_degradation_position_error_m": 2.760774701801656,
+      "recovery_time_s": null
+    },
+    "wheel_imu_ekf": {
+      "ate_rmse_m": 1.5071300318489782,
+      "mean_position_error_m": 1.2572342805676524,
+      "final_position_error_m": 2.1542789683249937,
+      "relative_final_drift_percent": 7.739419760388375,
+      "yaw_rmse_deg": 4.573225975173939,
+      "final_yaw_error_deg": 5.545794454741837,
+      "peak_degradation_position_error_m": 2.0352562964084324,
+      "recovery_time_s": null
+    },
+    "fixed_vo_ekf": {
+      "ate_rmse_m": 2.6094666448470347,
+      "mean_position_error_m": 1.9327199826975403,
+      "final_position_error_m": 4.934022142996537,
+      "relative_final_drift_percent": 17.725869784353947,
+      "yaw_rmse_deg": 13.607166549311808,
+      "final_yaw_error_deg": 21.256867969267887,
+      "peak_degradation_position_error_m": 4.303196999445929,
+      "recovery_time_s": null
+    },
+    "adaptive_vo_ekf": {
+      "ate_rmse_m": 0.6430417990157129,
+      "mean_position_error_m": 0.5122458774056773,
+      "final_position_error_m": 1.211215182598491,
+      "relative_final_drift_percent": 4.351387566845058,
+      "yaw_rmse_deg": 4.43557963864243,
+      "final_yaw_error_deg": 7.061352097748873,
+      "peak_degradation_position_error_m": 1.119637779128005,
+      "recovery_time_s": null
+    }
+  }
+}

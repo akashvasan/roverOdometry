@@ -1,0 +1,114 @@
+{
+  "status": "complete",
+  "base_config": {
+    "seed": 20261207,
+    "simulation": {
+      "duration_s": 60.0,
+      "dt_s": 0.05,
+      "initial_x_m": 0.0,
+      "initial_y_m": 0.0,
+      "initial_yaw_rad": 0.0
+    },
+    "sensors": {
+      "wheel_velocity_std_mps": 0.018,
+      "wheel_velocity_scale_error": 0.008,
+      "wheel_yaw_rate_std_rps": 0.06,
+      "wheel_yaw_rate_scale_error": 0.04,
+      "imu_yaw_rate_std_rps": 0.008,
+      "imu_bias_mean_rps": 0.012,
+      "imu_bias_std_rps": 0.003,
+      "vo_velocity_std_mps": 0.028,
+      "vo_yaw_rate_std_rps": 0.018
+    },
+    "filter": {
+      "initial_position_std_m": 0.01,
+      "initial_yaw_std_rad": 0.01,
+      "initial_velocity_std_mps": 0.1,
+      "initial_yaw_rate_std_rps": 0.1,
+      "initial_gyro_bias_std_rps": 0.006,
+      "gyro_bias_calibration_duration_s": 2.0,
+      "process_position_std_m": 0.002,
+      "process_yaw_std_rad": 0.002,
+      "process_velocity_std_mps": 0.08,
+      "process_yaw_rate_std_rps": 0.08,
+      "process_gyro_bias_std_rps": 5e-05
+    },
+    "scenario": {
+      "name": "nominal",
+      "severity": 1.0,
+      "wheel_start_fraction": 0.25,
+      "wheel_end_fraction": 0.45,
+      "wheel_velocity_slip_fraction": 0.0,
+      "wheel_yaw_rate_slip_fraction": 0.0,
+      "visual_start_fraction": 0.42,
+      "visual_end_fraction": 0.72,
+      "vo_noise_multiplier": 1.0,
+      "vo_dropout_probability": 0.0,
+      "vo_velocity_bias_mps": 0.0,
+      "vo_yaw_rate_bias_rps": 0.0,
+      "imu_start_fraction": 0.55,
+      "imu_end_fraction": 0.85,
+      "imu_noise_multiplier": 1.0,
+      "imu_bias_drift_rps": 0.0
+    },
+    "adaptive": {
+      "residual_threshold_sigma": 2.0,
+      "visual_quality_threshold": 0.75,
+      "smoothing_time_constant_s": 0.6,
+      "wheel_alpha": 2.5,
+      "visual_alpha": 3.0,
+      "maximum_covariance_scale": 80.0
+    },
+    "output_dir": "results/update1",
+    "trajectory_family": "mixed_reference",
+    "trajectory_seed": null
+  },
+  "trajectory_families": [
+    "straight",
+    "gentle_weave",
+    "s_turn",
+    "tight_turns",
+    "stop_go",
+    "variable_speed",
+    "sustained_left",
+    "alternating_turns",
+    "figure_eight",
+    "mixed_reference"
+  ],
+  "scenarios": [
+    "nominal",
+    "wheel_slip",
+    "visual_degradation",
+    "imu_degradation",
+    "combined"
+  ],
+  "severities": [
+    1.0
+  ],
+  "trials_per_family_condition": 100,
+  "workers": 6,
+  "seed_scheme": "motion-v1: first 8 SHA-256 bytes, big endian; JSON compact array [version, stream, base_seed, family, scenario, float(severity).hex(), trial]",
+  "bootstrap": "2000 paired resamples within each family-condition cell; percentile CI for mean; unadjusted for multiple comparisons",
+  "failure_definition": "ATE > 5 m or final relative drift > 20%; numerical errors abort the run",
+  "adaptive_parameters_frozen": true,
+  "python_version": "3.14.2",
+  "numpy_version": "2.4.4",
+  "source_sha256": {
+    "__init__.py": "575fa2443bcb444b7f8a92cceae15599f37a46016cbab1b75dcc9560b2f8d846",
+    "config.py": "e0339178cfaaf7f9ca76fb0998c7b3b08abd3ebe8173dbd0be917a2ef5cb5d10",
+    "estimators.py": "c779d94a121c994a53ffa019299a8388f07bc53c2971c234ef0a58f682ecada6",
+    "experiment.py": "2c434bda50ca8079ef87548240c3d0415a340a8979eb10b4579b1e88c85ee635",
+    "metrics.py": "f9432d0b478e49846dd64c0586a27dd0a6b3e648d17c8a93fbbed168eab3d870",
+    "models.py": "3c6c2beb3b3257f1e2bfa7501287a0d362757356fd37258374e0c51d611d48ca",
+    "monte_carlo.py": "ee95beb9d96cca3e25ff50e50f1920e54a9e8ae4c8ed48e68ef3e1691c3b3639",
+    "motion_generalization.py": "ce0cc94c637eea1eb64798fbf879b5b50f1749e3314e58af0b879912b0d4d622",
+    "motion_plotting.py": "f7ad36be466ad63b824fcef228028f9e34e1cc93fde0cf44794f0abc63d15e8b",
+    "motion_statistics.py": "b5d7e705f68ab21a91148bb18bc1232c71dd43cecfa98486606cc611a0c35264",
+    "plotting.py": "7fa935479a55925690aeeaf3d3513bca565e78aa930c5820dd16714d005ca21f",
+    "sensors.py": "8ab222cc9c69b8ff14aedc6220acdf0cf7d896f91b169c412267b31f6b235efe",
+    "simulation.py": "b9c7a24ba0cad8b5bc88d166636b2a034d0ed7b0d654784e0626a8eee534a0f4"
+  },
+  "representative_selection": "trial 0 for first, middle and last requested families; first and last requested scenarios; first severity",
+  "completed_paired_trials": 5000,
+  "elapsed_seconds": 161.05053899995983
+}

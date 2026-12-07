@@ -1,0 +1,53 @@
+{
+  "seed": 7,
+  "duration_s": 60.0,
+  "dt_s": 0.05,
+  "simulation_config": {
+    "duration_s": 60.0,
+    "dt_s": 0.05,
+    "initial_x_m": 0.0,
+    "initial_y_m": 0.0,
+    "initial_yaw_rad": 0.0
+  },
+  "sensor_config": {
+    "wheel_velocity_std_mps": 0.018,
+    "wheel_velocity_scale_error": 0.008,
+    "wheel_yaw_rate_std_rps": 0.06,
+    "wheel_yaw_rate_scale_error": 0.04,
+    "imu_yaw_rate_std_rps": 0.008,
+    "imu_bias_mean_rps": 0.012,
+    "imu_bias_std_rps": 0.003
+  },
+  "filter_config": {
+    "initial_position_std_m": 0.01,
+    "initial_yaw_std_rad": 0.01,
+    "initial_velocity_std_mps": 0.1,
+    "initial_yaw_rate_std_rps": 0.1,
+    "initial_gyro_bias_std_rps": 0.006,
+    "gyro_bias_calibration_duration_s": 2.0,
+    "process_position_std_m": 0.002,
+    "process_yaw_std_rad": 0.002,
+    "process_velocity_std_mps": 0.08,
+    "process_yaw_rate_std_rps": 0.08,
+    "process_gyro_bias_std_rps": 5e-05
+  },
+  "simulated_imu_bias_rps": 0.012003690460072448,
+  "estimators": {
+    "wheel_only": {
+      "ate_rmse_m": 0.6281121318084657,
+      "mean_position_error_m": 0.5399342034308948,
+      "final_position_error_m": 1.0140370005023127,
+      "relative_final_drift_percent": 3.6430091528742996,
+      "yaw_rmse_deg": 2.6505322234023914,
+      "final_yaw_error_deg": 1.5483103215921072
+    },
+    "wheel_imu_ekf": {
+      "ate_rmse_m": 0.21680913796290616,
+      "mean_position_error_m": 0.1809188362884486,
+      "final_position_error_m": 0.257457158968746,
+      "relative_final_drift_percent": 0.9249354669815288,
+      "yaw_rmse_deg": 1.679556949154323,
+      "final_yaw_error_deg": 0.7435476626041015
+    }
+  }
+}

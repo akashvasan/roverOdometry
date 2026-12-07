@@ -1,0 +1,21 @@
+{
+  "passed": true,
+  "family_condition_cells": 50,
+  "trials_per_cell": 100,
+  "paired_trials": 5000,
+  "metric_rows": 20000,
+  "reproduced_paired_trials": 50,
+  "reproduced_estimator_runs": 200,
+  "maximum_reproduced_metric_difference": 0.0,
+  "checks": [
+    "source hashes",
+    "full grid and trial indices",
+    "seed derivation",
+    "shared metadata",
+    "finite metrics on reproduction",
+    "failure flags",
+    "cell statistics",
+    "paired arithmetic",
+    "trial-zero reproduction in every cell"
+  ]
+}
