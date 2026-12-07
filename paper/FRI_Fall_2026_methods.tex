@@ -1,0 +1,235 @@
+\documentclass{article}
+
+\usepackage{amsmath}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{microtype}
+
+\title{FRI Fall 2026}
+\author{Akash Vasan}
+\date{September 2026}
+
+\begin{document}
+
+\maketitle
+
+\section{Introduction}
+
+Autonomous localization has been a critical capability for planetary rovers operating in environments where Global Navigation Satellite Systems (GNSS) are unavailable. Accurate knowledge of rover position and orientation has enabled autonomous navigation, obstacle avoidance, scientific targeting, and safe traversal over long distances. However, localization on planetary surfaces has remained difficult because rover sensors are affected by terrain-dependent wheel slip, inertial sensor drift, limited visual texture, changing illumination, and accumulated odometry error. As a result, planetary rover navigation systems have typically relied on information from multiple sensors rather than any single localization method.
+
+Wheel odometry has provided a computationally inexpensive means of estimating rover motion from wheel encoder measurements, but its accuracy has degraded significantly when wheels slipped against loose or uneven terrain. Lou and K{\"o}vecses developed a rover state-estimation framework that explicitly modeled different forms of wheel slip using rover kinematics and wheel--soil interaction dynamics \cite{lou2026slip}. Their experimental results showed that accounting for slip could reduce distance and orientation errors from approximately 4--6\% to below 1\% \cite{lou2026slip}. Although this approach demonstrated the importance of modeling rover--terrain interaction, it required information about wheel and terrain dynamics that may not always be available during planetary operation.
+
+Visual odometry has provided an alternative measurement of rover motion that does not depend directly on wheel rotation. Soussan et al. developed LuVo, a lunar visual odometry system designed for challenging lunar terrain \cite{soussan2025luvo}. Their approach used homography-based image warping and feature matching to estimate rover motion despite the repetitive and visually difficult characteristics of lunar surfaces. Visual odometry, however, can itself become unreliable when images contain insufficient texture, poor illumination, repetitive features, or motion blur. Recent research has therefore increasingly focused on combining visual information with other sensing modalities rather than relying on vision alone.
+
+Several studies have investigated multi-sensor fusion for rover localization. Franchini et al. developed a factor-graph-based state-estimation framework for a four-wheeled lunar rover that incorporated wheel encoder measurements, inertial measurements, and visual odometry \cite{franchini2026state}. Their system was validated in both simulation and physical rover experiments and demonstrated the value of combining complementary sensor measurements for robust state estimation. However, their wheel-based velocity estimation assumed no wheel slip, and the authors identified the incorporation of slip-aware estimation as a potential future improvement \cite{franchini2026state}. Zhang et al. similarly demonstrated that complementary sensors could reduce localization error by combining visual odometry with LiDAR measurements and ground-plane constraints for planetary rover navigation \cite{zhang2025visual}. Their results showed that additional geometric information could reduce attitude drift and improve trajectory estimation in planetary-like environments \cite{zhang2025visual}.
+
+More recent work has attempted to explicitly account for changes in sensor reliability. Reginald et al. proposed a visual-inertial-wheel odometry framework that compensated for wheel slip using Gaussian process regression and long short-term memory models while also estimating the reliability of visual features \cite{reginald2025viwo}. Their measurements were fused through a multi-state constraint Kalman filter, and the resulting system improved localization robustness under wheel slip and dynamic visual conditions \cite{reginald2025viwo}. Other approaches have addressed accumulated odometry error through periodic corrections rather than continuous local fusion. Lu et al., for example, developed a landmark-aware visual odometry correction method using Neural Radiance Fields to re-localize a planetary rover and correct accumulated pose error \cite{lu2025landmark}. Together, these studies demonstrated that rover localization benefited not only from combining multiple sensors, but also from recognizing that the reliability of individual measurements changed with operating conditions.
+
+This work will investigate whether a simpler adaptive sensor-confidence approach can improve planetary rover localization without requiring detailed wheel--soil models or computationally expensive learned slip estimators. Wheel odometry, inertial measurements, and visual odometry will be fused to estimate rover motion, while the confidence assigned to each measurement will be dynamically adjusted according to indicators of sensor degradation. In particular, disagreement between wheel, inertial, and visual estimates will be used to identify potential wheel slip or unreliable visual measurements. The adaptive estimator will be compared with conventional fixed-confidence sensor fusion under simulated variations in wheel slip, inertial sensor error, visual odometry noise, and measurement dropout. Localization performance will be evaluated using absolute trajectory error, final position error, orientation error, and estimator robustness across repeated trials. This approach is intended to determine whether dynamically modifying sensor confidence can reduce localization error under changing planetary terrain and sensing conditions while remaining computationally practical for rover navigation.
+
+\section{Methods}
+
+\subsection{Study Design}
+
+The study will use a staged, simulation-first evaluation of planar rover localization. The first stage establishes deterministic synthetic ground truth and verifies two baseline estimators: wheel-only dead reckoning and fixed-confidence wheel--IMU fusion. The second stage adds a simulated visual-odometry measurement and controlled sensor-degradation events. The third stage introduces adaptive measurement confidence and compares it with the fixed-confidence baselines through repeated Monte Carlo trials. Finally, if time permits, the same estimator interface will be applied to a short traverse from the BASEPROD planetary-rover dataset as an external validation case.
+
+All estimators will receive the same time-aligned sensor realization within a trial. Ground truth will be used only to initialize the starting pose and to evaluate the resulting trajectory; it will not be supplied as a measurement during localization. This paired design will ensure that differences in performance are caused by the estimation method rather than by different random sensor errors.
+
+\subsection{Coordinate System and State Representation}
+
+The rover will be modeled in two dimensions because the primary research question concerns horizontal localization drift, wheel slip, and changing sensor confidence. The world-frame pose at time step $k$ will be
+
+\begin{equation}
+    \mathbf{p}_k = [x_k,\ y_k,\ \psi_k]^T,
+\end{equation}
+
+where $x_k$ and $y_k$ are planar position in meters and $\psi_k$ is yaw in radians. Angles will be wrapped to the interval $[-\pi,\pi)$. The wheel--IMU extended Kalman filter (EKF) will use the state
+
+\begin{equation}
+    \mathbf{x}_k = [x_k,\ y_k,\ \psi_k,\ v_k,\ \omega_k,\ b_{g,k}]^T,
+\end{equation}
+
+where $v_k$ is forward velocity, $\omega_k$ is yaw rate, and $b_{g,k}$ is IMU gyroscope bias. This compact state is sufficient for the planned 2-D experiments and avoids the unnecessary complexity of a full 3-D inertial-navigation model.
+
+\subsection{Synthetic Ground-Truth Trajectory}
+
+The initial development dataset will be generated programmatically so that the exact rover state is known at every time step. The default trajectory will last 60~s and will be sampled every 0.05~s, corresponding to a 20~Hz update rate. Forward speed will vary smoothly around approximately 0.46~m/s. The yaw-rate profile will contain straight motion, gradual curves, a sustained positive turn, a sustained negative turn, and a final corrective turn. This combination will exercise both translational and rotational estimation while remaining easy to visualize.
+
+Ground-truth position will be propagated with midpoint integration:
+
+\begin{align}
+    \psi_{k+\frac{1}{2}} &= \psi_k + \frac{1}{2}\omega_k\Delta t, \\
+    x_{k+1} &= x_k + v_k\cos\left(\psi_{k+\frac{1}{2}}\right)\Delta t, \\
+    y_{k+1} &= y_k + v_k\sin\left(\psi_{k+\frac{1}{2}}\right)\Delta t, \\
+    \psi_{k+1} &= \operatorname{wrap}(\psi_k + \omega_k\Delta t).
+\end{align}
+
+Each synthetic run will export the timestamps, true pose, true velocity, and true yaw rate. A fixed random seed will be used for the reference experiment, while Monte Carlo trials will use independent recorded seeds.
+
+\subsection{Sensor Models}
+
+\subsubsection{Wheel Odometry}
+
+Wheel odometry will provide forward velocity and yaw-rate measurements. In the nominal synthetic configuration, forward velocity will include zero-mean Gaussian noise with standard deviation 0.018~m/s and a 0.8\% scale error. Wheel-derived yaw rate will include zero-mean Gaussian noise with standard deviation 0.060~rad/s and a 4\% scale error. The nominal measurements will therefore be modeled as
+
+\begin{align}
+    v^{w}_k &= (1+s_v)v_k + n_{v,k}, \\
+    \omega^{w}_k &= (1+s_{\omega})\omega_k + n_{\omega,k},
+\end{align}
+
+where $s_v$ and $s_{\omega}$ are scale errors and the noise terms are Gaussian. During wheel-slip experiments, an additional time-varying multiplicative slip term will be applied to the wheel velocity and, where appropriate, the wheel-derived turn rate. Slip intervals and severity will be recorded as part of the experiment configuration rather than revealed to the estimator.
+
+\subsubsection{Inertial Measurement Unit}
+
+The initial IMU model will use the vertical-axis gyroscope because yaw information is most directly relevant to planar rover localization. The simulated gyro measurement will be
+
+\begin{equation}
+    \omega^{g}_k = \omega_k + b_g + n_{g,k},
+\end{equation}
+
+where $b_g$ is a constant bias sampled once per trial and $n_{g,k}$ is zero-mean Gaussian noise. The default gyro noise standard deviation will be 0.008~rad/s. The bias will be sampled from a Gaussian distribution with mean 0.012~rad/s and standard deviation 0.003~rad/s. The EKF will perform a two-second startup calibration using the median difference between the IMU and wheel yaw-rate measurements. This estimates the initial gyro bias without accessing ground truth.
+
+Later IMU-degradation trials will increase white noise, bias magnitude, or slow bias variation. These conditions will test whether the estimator incorrectly transfers excessive confidence to the IMU when its measurements become unreliable.
+
+\subsubsection{Visual Odometry}
+
+Visual odometry (VO) will first be represented as a simulated independent observation of frame-to-frame rover motion. Ground-truth translational and rotational increments will be perturbed with configurable noise and converted to VO-derived velocity and yaw rate. This allows the fusion and confidence logic to be evaluated before selecting or implementing a full image-processing pipeline.
+
+Nominal VO measurements will have moderate zero-mean noise and no dropout. Degraded-vision trials will increase translational and rotational noise, introduce intermittent measurement dropout, and optionally add short biased segments that represent poor feature matching. A visual-quality value will accompany each measurement. In simulation, that value will be generated consistently with the imposed degradation; in a later image-based implementation, it can be replaced with measurable quantities such as tracked-feature count, geometric-inlier ratio, reprojection error, feature lifetime, or tracking status.
+
+\subsection{Localization Estimators}
+
+\subsubsection{Wheel-Only Baseline}
+
+The first baseline will integrate wheel-derived forward velocity and yaw rate using the same midpoint equations as the ground-truth generator. This method represents conventional dead reckoning and provides a direct measure of accumulated error caused by wheel noise, calibration error, and slip.
+
+\subsubsection{Fixed-Confidence Wheel--IMU EKF}
+
+The second baseline will use an EKF with the six-state vector defined above. Between measurements, the filter will apply a constant-velocity, constant-yaw-rate process model. Wheel velocity, wheel yaw rate, and IMU yaw rate will be combined in the measurement vector
+
+\begin{equation}
+    \mathbf{z}_k =
+    \begin{bmatrix}
+        v^{w}_k & \omega^{w}_k & \omega^{g}_k
+    \end{bmatrix}^{T},
+\end{equation}
+
+with measurement model
+
+\begin{equation}
+    h(\mathbf{x}_k) =
+    \begin{bmatrix}
+        v_k & \omega_k & \omega_k+b_{g,k}
+    \end{bmatrix}^{T}.
+\end{equation}
+
+The initial measurement covariance will be diagonal, with entries derived from the configured wheel-velocity, wheel-yaw-rate, and gyro noise standard deviations. Covariance will be propagated with the nonlinear motion-model Jacobian. The Joseph-form covariance update will be used to improve numerical stability, and the covariance matrix will be symmetrized after each update.
+
+\subsubsection{Fixed-Confidence Wheel--IMU--VO Fusion}
+
+The third estimator will extend the EKF with the simulated VO motion observation. Sensor covariance values will remain fixed throughout each run. This estimator will isolate the benefit of adding vision while representing the conventional assumption that each sensor maintains the same reliability under all operating conditions.
+
+\subsubsection{Adaptive-Confidence Fusion}
+
+The proposed estimator will use the same state and process model as the fixed-confidence three-sensor EKF, but it will modify measurement covariance according to online reliability indicators. Wheel reliability will be assessed through disagreement between wheel and visual translation and between wheel-derived and IMU-derived rotation:
+
+\begin{align}
+    r_{v,k} &= \left|v^{w}_k-v^{vo}_k\right|, \\
+    r_{\omega,k} &= \left|\omega^{w}_k-\omega^{g}_k+\hat{b}_{g,k}\right|.
+\end{align}
+
+The residuals will be normalized by their expected nominal uncertainty and combined into a nonnegative degradation score $S_{w,k}$. Visual reliability will be estimated from the VO quality value, dropout state, and disagreement with the other motion estimates. A similar score $S_{vo,k}$ will be constructed for visual odometry. To avoid abrupt changes, scores may be smoothed over a short rolling window.
+
+For sensor $i$, covariance will be inflated according to
+
+\begin{equation}
+    \mathbf{R}_{i,k} =
+    \operatorname{clip}\left[
+        \mathbf{R}_{i,0}\left(1+\alpha_i S_{i,k}^{2}\right),
+        \mathbf{R}_{i,0},
+        \mathbf{R}_{i,\max}
+    \right],
+\end{equation}
+
+where $\mathbf{R}_{i,0}$ is nominal covariance, $\alpha_i$ controls sensitivity, and $\mathbf{R}_{i,\max}$ prevents numerical instability. A large degradation score therefore increases assumed uncertainty and automatically reduces that sensor's Kalman gain. Thresholds, smoothing-window length, $\alpha_i$, and maximum covariance will be selected using development runs and then held fixed during the reported test trials.
+
+\subsection{Experimental Conditions}
+
+Four estimator configurations will be evaluated on identical trajectories and sensor realizations:
+
+\begin{table}[ht]
+    \centering
+    \caption{Estimator configurations used in the comparison.}
+    \begin{tabular}{>{\raggedright\arraybackslash}p{0.40\linewidth} >{\raggedright\arraybackslash}p{0.50\linewidth}}
+        \toprule
+        \textbf{Estimator} & \textbf{Purpose} \\
+        \midrule
+        Wheel only & Classical dead-reckoning baseline. \\
+        Wheel + IMU & Current fixed-confidence fusion baseline. \\
+        Wheel + IMU + VO, fixed confidence & Measures the benefit of adding vision without adaptation. \\
+        Wheel + IMU + VO, adaptive confidence & Proposed method with time-varying measurement covariance. \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Each estimator will be tested under the following conditions:
+
+\begin{enumerate}
+    \item \textbf{Nominal:} low wheel slip, nominal gyro noise and bias, and reliable VO.
+    \item \textbf{Wheel slip:} one or more time intervals with increased wheel velocity and turn-rate error.
+    \item \textbf{Visual degradation:} increased VO noise, poor-quality indicators, and partial or complete measurement dropout.
+    \item \textbf{IMU degradation:} increased gyro noise, larger bias, or slowly varying bias.
+    \item \textbf{Combined degradation:} overlapping wheel slip and poor visual measurements, with selected trials also increasing IMU error.
+\end{enumerate}
+
+Several severity levels will be used so that performance can be compared as conditions worsen. The nominal case is especially important: an adaptive estimator should not obtain robustness during failures by significantly degrading accuracy when all sensors are healthy.
+
+\subsection{Monte Carlo Procedure}
+
+Each estimator--condition combination will be evaluated over at least 100 Monte Carlo trials. Within each trial, the ground-truth trajectory and degradation schedule will remain identical across estimators, while sensor noise, gyro bias, dropout events, and other stochastic errors will be generated from the same recorded random seed. This paired structure will support direct trial-by-trial comparison between fixed and adaptive fusion.
+
+The reported results will include the mean, median, standard deviation, and 95th percentile of each error metric. Improvement will be reported both as an absolute difference and as a percentage relative to the fixed-confidence estimator. Failure cases, such as estimator divergence or failure to recover after a dropout, will be retained rather than removed from the aggregate results.
+
+\subsection{Evaluation Metrics}
+
+The primary metric will be absolute trajectory error (ATE) root-mean-square error:
+
+\begin{equation}
+    \operatorname{ATE}_{\mathrm{RMSE}} =
+    \sqrt{\frac{1}{N}\sum_{k=1}^{N}
+    \left\|\hat{\mathbf{p}}_{k,xy}-\mathbf{p}_{k,xy}\right\|^2},
+\end{equation}
+
+where $\hat{\mathbf{p}}_{k,xy}$ is the estimated planar position and $\mathbf{p}_{k,xy}$ is ground truth. Additional metrics will be
+
+\begin{itemize}
+    \item mean position error over the trajectory;
+    \item final position error;
+    \item relative final drift, defined as final position error divided by distance traveled;
+    \item yaw RMSE and final absolute yaw error;
+    \item peak error during each degradation interval;
+    \item recovery time after a degradation interval ends; and
+    \item failure or divergence rate across repeated trials.
+\end{itemize}
+
+Plots will include the estimated and true trajectories, position error over time, yaw error over time, sensor measurements, degradation scores, and adaptive covariance values. Error plots will identify the time intervals in which slip, dropout, or other degradation was applied.
+
+\subsection{Real-Data Validation}
+
+After the synthetic experiments are stable, a short BASEPROD planetary-analogue traverse will be used as a secondary validation case \cite{gerdes2024baseprod}. RTK-GNSS position will serve as the external position reference, and the corrected fiber-optic gyro will provide a heading reference. Wheel-joint information and the standard IMU will be converted into the same internal measurement format used by the simulator. If the visual pipeline is available, synchronized stereo or RGB-D imagery will be used to generate VO measurements; otherwise, real-data validation will initially focus on wheel--IMU behavior and data synchronization.
+
+The real-data experiment will not replace the synthetic study because the true timing and severity of every sensor failure are not known in field data. Instead, it will test whether the estimator and preprocessing pipeline remain functional when exposed to realistic rover motion, timing, terrain, and measurement artifacts.
+
+\subsection{Reproducibility and Verification}
+
+\par\vspace{0.15em}\noindent
+Every run will save its complete configuration, random seed, time-aligned trajectory and measurement data, summary metrics, and generated figures. The software will include automated checks for deterministic random-seed behavior, correct angle wrapping, zero-error recovery in the noise-free wheel-only case, finite and symmetric EKF covariance, and successful end-to-end artifact generation. Synthetic ground truth, measurements, estimator outputs, and evaluation code will remain separated into independent modules so that ground truth cannot be accidentally consumed as an estimator measurement.
+
+The reference wheel--IMU experiment will remain executable through a single command and will produce JSON metrics, CSV trajectories, and presentation-ready figures. This verified baseline will be preserved while VO, degradation scenarios, adaptive covariance, and Monte Carlo evaluation are added incrementally.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
