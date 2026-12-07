@@ -1,0 +1,732 @@
+{
+  "mainSlides": 11,
+  "appendixSlides": 37,
+  "mainTalkSeconds": 525,
+  "uniqueScientificGraphs": 37,
+  "sourceGraphFiles": 41,
+  "slides": [
+    {
+      "number": 1,
+      "title": "Rover localization when sensors disagree",
+      "stage": "Akash Vasan",
+      "seconds": 25,
+      "source": "Project proposal and results/update1 through results/motion_generalization.",
+      "notes": "Timing: 25 seconds. Main talk.\n\nIf the wheels spin but the rover barely moves, which sensor should it trust? That question motivated this project. I will walk through how the code developed, from a simple simulation to an adaptive sensor-fusion filter, and then show what happened when we tested it across thousands of simulated drives.\n\nSource: Project proposal and results/update1 through results/motion_generalization."
+    },
+    {
+      "number": 2,
+      "title": "A controlled rover simulation",
+      "stage": "Update 1: establish the baseline",
+      "seconds": 45,
+      "source": "results/update1/sensor_measurements.png; src/rover_odometry/config.py; src/rover_odometry/simulation.py.",
+      "notes": "Timing: 45 seconds. Main talk.\n\nWe began with a controlled environment where we know the true path. The simulator runs a planar rover for 60 seconds at 20 measurements per second. We add imperfect wheel and gyro measurements, then ask the estimator to recover the motion. The plots show that even a clean-looking drive produces measurements that differ from the truth. Knowing the true trajectory lets us measure the error directly. This gave us a reproducible baseline before we introduced more difficult sensor failures.\n\nSource: results/update1/sensor_measurements.png; src/rover_odometry/config.py; src/rover_odometry/simulation.py."
+    },
+    {
+      "number": 3,
+      "title": "Wheel–IMU fusion improved the first baseline",
+      "stage": "Update 1: wheel odometry compared with a Kalman filter",
+      "seconds": 50,
+      "source": "results/update1/metrics.json; trajectory_comparison.png; position_error.png. ATE means position RMSE against ground truth.",
+      "notes": "Timing: 50 seconds. Main talk.\n\nThe first implementation compared wheel-only odometry with a filter that fused wheel and inertial measurements. The trajectory plot shows the estimate staying closer to the known path, and the error plot shows how the difference accumulates over time. Position root-mean-square error dropped from about 0.628 meters to 0.217 meters in this development run, a reduction of roughly 65 percent. This was a single seeded run used while developing the baseline. It established that fusion could help, but it did not yet establish robustness to changing sensor reliability.\n\nSource: results/update1/metrics.json; trajectory_comparison.png; position_error.png. ATE means position RMSE against ground truth."
+    },
+    {
+      "number": 4,
+      "title": "Sensor reliability changes during a drive",
+      "stage": "Update 2: add simulated visual odometry and controlled degradation",
+      "seconds": 45,
+      "source": "results/update2/sensor_degradation.png; src/rover_odometry/sensors.py. Visual odometry and its quality signal are simulated, not extracted from camera images.",
+      "notes": "Timing: 45 seconds. Main talk.\n\nNext we added simulated visual-odometry measurements and failure conditions. We tested nominal operation, wheel slip, visual degradation, inertial degradation, and a combination of those problems. This plot shows when the disturbances occur during one combined run. The challenge is that a sensor can be useful at one moment and misleading at another. A fixed-confidence filter keeps the same assumptions throughout the drive. We therefore added a way to change the confidence assigned to wheel and visual measurements as evidence of trouble appears.\n\nSource: results/update2/sensor_degradation.png; src/rover_odometry/sensors.py. Visual odometry and its quality signal are simulated, not extracted from camera images."
+    },
+    {
+      "number": 5,
+      "title": "Adaptive confidence kept the estimate closer",
+      "stage": "Update 2: one combined-degradation run",
+      "seconds": 65,
+      "source": "results/update2/metrics.json; results/update2/trajectory_comparison.png. Seed 7, combined scenario.",
+      "notes": "Timing: 65 seconds. Main talk.\n\nHere are the four estimators on the same simulated drive: wheel only, wheel with inertial fusion, fixed wheel–inertial–visual fusion, and the adaptive version. The important comparison is between the last two because they receive the same sensors. Adding a measurement does not automatically help if the filter trusts it too much during a failure. In this example, the fixed three-sensor filter drifts substantially away from the true path. The adaptive filter stays much closer. Position RMSE falls from 2.609 meters to 0.643 meters. That is a useful illustration of the mechanism, but it is still one seeded example. The next step was to test whether the advantage survives repeated trials.\n\nSource: results/update2/metrics.json; results/update2/trajectory_comparison.png. Seed 7, combined scenario."
+    },
+    {
+      "number": 6,
+      "title": "The filter reduced trust in suspicious measurements",
+      "stage": "Update 2: residuals and visual quality control confidence",
+      "seconds": 45,
+      "source": "results/update2/adaptive_diagnostics.png; src/rover_odometry/estimators.py.",
+      "notes": "Timing: 45 seconds. Main talk.\n\nThese diagnostics explain what the adaptive filter is doing. It checks how measurements disagree with its prediction, and it also uses the simulated visual quality signal. When those signals suggest a measurement is unreliable, the filter raises the corresponding measurement covariance. In plain language, higher covariance means less trust. Smoothing keeps the response from changing abruptly at every sample. This implementation adapts wheel and visual confidence. It does not directly adapt the inertial measurement, which will matter when we interpret the results.\n\nSource: results/update2/adaptive_diagnostics.png; src/rover_odometry/estimators.py."
+    },
+    {
+      "number": 7,
+      "title": "The benefit persisted across 500 trials",
+      "stage": "Repeated trials: 100 runs for each of five sensor conditions",
+      "seconds": 45,
+      "source": "results/monte_carlo/summary.json; ate_summary.png; trial_metrics.csv.",
+      "notes": "Timing: 45 seconds. Main talk.\n\nWe then ran a Monte Carlo study: 100 trials for each of the five conditions. Within a trial, the competing estimators receive the same measurements, so the comparison is paired. The adaptive method again improves performance when wheel or visual measurements degrade. It changes little in nominal operation and under inertial degradation alone, consistent with what the code actually adapts. This made the result more convincing than the single demonstration. But these trials still used the original motion profile. We needed to ask whether the benefit depended on that particular path.\n\nSource: results/monte_carlo/summary.json; ate_summary.png; trial_metrics.csv."
+    },
+    {
+      "number": 8,
+      "title": "Ten motion families expanded the test",
+      "stage": "Expanded study: 5,000 paired trials",
+      "seconds": 45,
+      "source": "results/trajectory_gallery/trajectories.json",
+      "notes": "Timing: 45 seconds. Main talk.\n\nWe expanded the simulator to ten motion families, shown here as generated ground-truth paths. They include straighter motion, sustained and alternating turns, stopping and starting, and changes in speed. Each path lasts 60 seconds. The final study uses 100 trials for every combination of ten families and five sensor conditions, giving 5,000 paired trials. We kept the adaptive parameters fixed throughout this evaluation. These examples are nominal trial zero, selected without looking at estimator performance. The stopping behavior is temporal, so its timing is not visible from the spatial curve alone.\n\nSource: results/trajectory_gallery/trajectories.json; results/motion_generalization/run_manifest.json. The native charts display every fourth sample, including both endpoints, with six decimal places. Full-precision source positions remain in the JSON."
+    },
+    {
+      "number": 9,
+      "title": "Adaptive fusion reduced error in the expanded study",
+      "stage": "Final study: 10 motion families × 5 conditions × 100 trials",
+      "seconds": 55,
+      "source": "results/motion_generalization/summary.json; ate_summary.png. Mean paired relative ATE improvements: 45.7433%, 85.2748%, 69.2605%.",
+      "notes": "Timing: 55 seconds. Main talk.\n\nThis is the expanded result, pooled across all ten motion families. The clearest benefits remain in the conditions that affect wheel and visual measurements. Mean paired percentage improvement over fixed three-sensor fusion is about 46 percent for wheel slip, 85 percent for visual degradation, and 69 percent for the combined condition. Nominal and inertial-only differences remain small. These percentages average the improvement within each matched trial. They are a different calculation from dividing the overall average errors. The bars show the average errors for all four methods. The pattern agrees with the mechanism, while the next plot checks whether pooling hides weak motion families.\n\nSource: results/motion_generalization/summary.json; ate_summary.png. Mean paired relative ATE improvements: 45.7433%, 85.2748%, 69.2605%."
+    },
+    {
+      "number": 10,
+      "title": "The benefit held across all ten motion families",
+      "stage": "Final study: fixed versus adaptive fusion in each family and condition",
+      "seconds": 65,
+      "source": "results/motion_generalization/generalization_heatmap.png; summary.json. Confidence intervals use 2,000 paired bootstrap resamples within each family-condition cell, unadjusted for multiple comparisons.",
+      "notes": "Timing: 65 seconds. Main talk.\n\nEach row here is a motion family and each column is a sensor condition. The cells report the average paired percentage improvement in position error over the fixed three-sensor filter. Positive values favor adaptation. For wheel slip, visual degradation, and the combined condition, every tested family improves. The paired absolute-error confidence intervals also stay on the improvement side for all thirty of those family-condition combinations. Nominal and inertial-only cells sit near zero, and one inertial-only cell is slightly negative. That is consistent with the limited scope of the adaptation. The conclusion is that the benefit spans the tested motion families. This study does not establish performance on unseen motion distributions or on a real rover.\n\nSource: results/motion_generalization/generalization_heatmap.png; summary.json. Confidence intervals use 2,000 paired bootstrap resamples within each family-condition cell, unadjusted for multiple comparisons."
+    },
+    {
+      "number": 11,
+      "title": "What the study establishes",
+      "stage": "Adaptive confidence helped when wheel and visual sensors became unreliable",
+      "seconds": 40,
+      "source": "results/motion_generalization/summary.json and run_manifest.json. Pooled fixed mean ATE 0.9520261 m, adaptive 0.3374279 m, ratio-of-means reduction 64.5569%.",
+      "notes": "Timing: 40 seconds. Main talk.\n\nAcross all 5,000 paired trials, pooled mean position error falls from 0.952 meters with fixed confidence to 0.337 meters with adaptation. That is about a 65 percent reduction in the pooled means. The benefit spans the ten tested motion families. The limits are also clear: we used simulated sensors, one degradation severity, and no direct adaptation of the inertial sensor. The next experiments should vary severity and use real recorded measurements. The central result is that changing sensor confidence during a drive can materially improve localization in this controlled setting.\n\nSource: results/motion_generalization/summary.json and run_manifest.json. Pooled fixed mean ATE 0.9520261 m, adaptive 0.3374279 m, ratio-of-means reduction 64.5569%."
+    },
+    {
+      "number": 12,
+      "title": "Heading error over time",
+      "stage": "Update 1: single development run",
+      "seconds": 0,
+      "source": "results/update1/yaw_error.png",
+      "notes": "Appendix. Use for questions only.\n\nSupplementary graph from this development stage. Read the units and legend on the original figure. These results belong to the indicated run and should not be mixed with the final 100-trial-per-cell study.\n\nSource: results/update1/yaw_error.png"
+    },
+    {
+      "number": 13,
+      "title": "Position and heading error over time",
+      "stage": "Update 2: single combined-degradation run",
+      "seconds": 0,
+      "source": "results/update2/error_comparison.png",
+      "notes": "Appendix. Use for questions only.\n\nSupplementary graph from this development stage. Read the units and legend on the original figure. These results belong to the indicated run and should not be mixed with the final 100-trial-per-cell study.\n\nSource: results/update2/error_comparison.png"
+    },
+    {
+      "number": 14,
+      "title": "Error by motion family",
+      "stage": "Final study: 100 trials per family and condition",
+      "seconds": 0,
+      "source": "results/motion_generalization/ate_by_family.png",
+      "notes": "Appendix. Use for questions only.\n\nSupplementary graph from this development stage. Read the units and legend on the original figure. These results belong to the indicated run and should not be mixed with the final 100-trial-per-cell study.\n\nSource: results/motion_generalization/ate_by_family.png"
+    },
+    {
+      "number": 15,
+      "title": "Fixed and adaptive error: nominal",
+      "stage": "Final study: 100 trials per family and condition",
+      "seconds": 0,
+      "source": "results/motion_generalization/ate_by_family_condition.png",
+      "notes": "Appendix. Use for questions only.\n\nThis is the nominal panel of the original family-by-condition figure. Error bars show ±1.96 standard errors, as labeled in the original. These are separate-estimator mean intervals, not the paired bootstrap confidence intervals for their difference.\n\nSource: results/motion_generalization/ate_by_family_condition.png"
+    },
+    {
+      "number": 16,
+      "title": "Fixed and adaptive error: wheel slip",
+      "stage": "Final study: 100 trials per family and condition",
+      "seconds": 0,
+      "source": "results/motion_generalization/ate_by_family_condition.png",
+      "notes": "Appendix. Use for questions only.\n\nThis is the wheel slip panel of the original family-by-condition figure. Error bars show ±1.96 standard errors, as labeled in the original. These are separate-estimator mean intervals, not the paired bootstrap confidence intervals for their difference.\n\nSource: results/motion_generalization/ate_by_family_condition.png"
+    },
+    {
+      "number": 17,
+      "title": "Fixed and adaptive error: visual degradation",
+      "stage": "Final study: 100 trials per family and condition",
+      "seconds": 0,
+      "source": "results/motion_generalization/ate_by_family_condition.png",
+      "notes": "Appendix. Use for questions only.\n\nThis is the visual degradation panel of the original family-by-condition figure. Error bars show ±1.96 standard errors, as labeled in the original. These are separate-estimator mean intervals, not the paired bootstrap confidence intervals for their difference.\n\nSource: results/motion_generalization/ate_by_family_condition.png"
+    },
+    {
+      "number": 18,
+      "title": "Fixed and adaptive error: inertial degradation",
+      "stage": "Final study: 100 trials per family and condition",
+      "seconds": 0,
+      "source": "results/motion_generalization/ate_by_family_condition.png",
+      "notes": "Appendix. Use for questions only.\n\nThis is the inertial degradation panel of the original family-by-condition figure. Error bars show ±1.96 standard errors, as labeled in the original. These are separate-estimator mean intervals, not the paired bootstrap confidence intervals for their difference.\n\nSource: results/motion_generalization/ate_by_family_condition.png"
+    },
+    {
+      "number": 19,
+      "title": "Fixed and adaptive error: combined",
+      "stage": "Final study: 100 trials per family and condition",
+      "seconds": 0,
+      "source": "results/motion_generalization/ate_by_family_condition.png",
+      "notes": "Appendix. Use for questions only.\n\nThis is the combined panel of the original family-by-condition figure. Error bars show ±1.96 standard errors, as labeled in the original. These are separate-estimator mean intervals, not the paired bootstrap confidence intervals for their difference.\n\nSource: results/motion_generalization/ate_by_family_condition.png"
+    },
+    {
+      "number": 20,
+      "title": "Representative drive: mixed reference combined",
+      "stage": "Final study: 100 trials per family and condition",
+      "seconds": 0,
+      "source": "results/motion_generalization/representatives/mixed_reference_combined.png",
+      "notes": "Appendix. Use for questions only.\n\nSupplementary graph from this development stage. Read the units and legend on the original figure. These results belong to the indicated run and should not be mixed with the final 100-trial-per-cell study.\n\nSource: results/motion_generalization/representatives/mixed_reference_combined.png"
+    },
+    {
+      "number": 21,
+      "title": "Representative drive: mixed reference nominal",
+      "stage": "Final study: 100 trials per family and condition",
+      "seconds": 0,
+      "source": "results/motion_generalization/representatives/mixed_reference_nominal.png",
+      "notes": "Appendix. Use for questions only.\n\nSupplementary graph from this development stage. Read the units and legend on the original figure. These results belong to the indicated run and should not be mixed with the final 100-trial-per-cell study.\n\nSource: results/motion_generalization/representatives/mixed_reference_nominal.png"
+    },
+    {
+      "number": 22,
+      "title": "Representative drive: straight combined",
+      "stage": "Final study: 100 trials per family and condition",
+      "seconds": 0,
+      "source": "results/motion_generalization/representatives/straight_combined.png",
+      "notes": "Appendix. Use for questions only.\n\nSupplementary graph from this development stage. Read the units and legend on the original figure. These results belong to the indicated run and should not be mixed with the final 100-trial-per-cell study.\n\nSource: results/motion_generalization/representatives/straight_combined.png"
+    },
+    {
+      "number": 23,
+      "title": "Representative drive: straight nominal",
+      "stage": "Final study: 100 trials per family and condition",
+      "seconds": 0,
+      "source": "results/motion_generalization/representatives/straight_nominal.png",
+      "notes": "Appendix. Use for questions only.\n\nSupplementary graph from this development stage. Read the units and legend on the original figure. These results belong to the indicated run and should not be mixed with the final 100-trial-per-cell study.\n\nSource: results/motion_generalization/representatives/straight_nominal.png"
+    },
+    {
+      "number": 24,
+      "title": "Representative drive: variable speed combined",
+      "stage": "Final study: 100 trials per family and condition",
+      "seconds": 0,
+      "source": "results/motion_generalization/representatives/variable_speed_combined.png",
+      "notes": "Appendix. Use for questions only.\n\nSupplementary graph from this development stage. Read the units and legend on the original figure. These results belong to the indicated run and should not be mixed with the final 100-trial-per-cell study.\n\nSource: results/motion_generalization/representatives/variable_speed_combined.png"
+    },
+    {
+      "number": 25,
+      "title": "Representative drive: variable speed nominal",
+      "stage": "Final study: 100 trials per family and condition",
+      "seconds": 0,
+      "source": "results/motion_generalization/representatives/variable_speed_nominal.png",
+      "notes": "Appendix. Use for questions only.\n\nSupplementary graph from this development stage. Read the units and legend on the original figure. These results belong to the indicated run and should not be mixed with the final 100-trial-per-cell study.\n\nSource: results/motion_generalization/representatives/variable_speed_nominal.png"
+    },
+    {
+      "number": 26,
+      "title": "Error by sensor condition",
+      "stage": "Validation run: 50 trials per family and condition",
+      "seconds": 0,
+      "source": "results/motion_generalization_validation50/ate_summary.png",
+      "notes": "Appendix. Use for questions only.\n\nSupplementary graph from this development stage. Read the units and legend on the original figure. These results belong to the indicated run and should not be mixed with the final 100-trial-per-cell study.\n\nSource: results/motion_generalization_validation50/ate_summary.png"
+    },
+    {
+      "number": 27,
+      "title": "Error by motion family",
+      "stage": "Validation run: 50 trials per family and condition",
+      "seconds": 0,
+      "source": "results/motion_generalization_validation50/ate_by_family.png",
+      "notes": "Appendix. Use for questions only.\n\nSupplementary graph from this development stage. Read the units and legend on the original figure. These results belong to the indicated run and should not be mixed with the final 100-trial-per-cell study.\n\nSource: results/motion_generalization_validation50/ate_by_family.png"
+    },
+    {
+      "number": 28,
+      "title": "Paired improvement by family and condition",
+      "stage": "Validation run: 50 trials per family and condition",
+      "seconds": 0,
+      "source": "results/motion_generalization_validation50/generalization_heatmap.png",
+      "notes": "Appendix. Use for questions only.\n\nSupplementary graph from this development stage. Read the units and legend on the original figure. These results belong to the indicated run and should not be mixed with the final 100-trial-per-cell study.\n\nSource: results/motion_generalization_validation50/generalization_heatmap.png"
+    },
+    {
+      "number": 29,
+      "title": "Fixed and adaptive error: nominal",
+      "stage": "Validation run: 50 trials per family and condition",
+      "seconds": 0,
+      "source": "results/motion_generalization_validation50/ate_by_family_condition.png",
+      "notes": "Appendix. Use for questions only.\n\nThis is the nominal panel of the original family-by-condition figure. Error bars show ±1.96 standard errors, as labeled in the original. These are separate-estimator mean intervals, not the paired bootstrap confidence intervals for their difference.\n\nSource: results/motion_generalization_validation50/ate_by_family_condition.png"
+    },
+    {
+      "number": 30,
+      "title": "Fixed and adaptive error: wheel slip",
+      "stage": "Validation run: 50 trials per family and condition",
+      "seconds": 0,
+      "source": "results/motion_generalization_validation50/ate_by_family_condition.png",
+      "notes": "Appendix. Use for questions only.\n\nThis is the wheel slip panel of the original family-by-condition figure. Error bars show ±1.96 standard errors, as labeled in the original. These are separate-estimator mean intervals, not the paired bootstrap confidence intervals for their difference.\n\nSource: results/motion_generalization_validation50/ate_by_family_condition.png"
+    },
+    {
+      "number": 31,
+      "title": "Fixed and adaptive error: visual degradation",
+      "stage": "Validation run: 50 trials per family and condition",
+      "seconds": 0,
+      "source": "results/motion_generalization_validation50/ate_by_family_condition.png",
+      "notes": "Appendix. Use for questions only.\n\nThis is the visual degradation panel of the original family-by-condition figure. Error bars show ±1.96 standard errors, as labeled in the original. These are separate-estimator mean intervals, not the paired bootstrap confidence intervals for their difference.\n\nSource: results/motion_generalization_validation50/ate_by_family_condition.png"
+    },
+    {
+      "number": 32,
+      "title": "Fixed and adaptive error: inertial degradation",
+      "stage": "Validation run: 50 trials per family and condition",
+      "seconds": 0,
+      "source": "results/motion_generalization_validation50/ate_by_family_condition.png",
+      "notes": "Appendix. Use for questions only.\n\nThis is the inertial degradation panel of the original family-by-condition figure. Error bars show ±1.96 standard errors, as labeled in the original. These are separate-estimator mean intervals, not the paired bootstrap confidence intervals for their difference.\n\nSource: results/motion_generalization_validation50/ate_by_family_condition.png"
+    },
+    {
+      "number": 33,
+      "title": "Fixed and adaptive error: combined",
+      "stage": "Validation run: 50 trials per family and condition",
+      "seconds": 0,
+      "source": "results/motion_generalization_validation50/ate_by_family_condition.png",
+      "notes": "Appendix. Use for questions only.\n\nThis is the combined panel of the original family-by-condition figure. Error bars show ±1.96 standard errors, as labeled in the original. These are separate-estimator mean intervals, not the paired bootstrap confidence intervals for their difference.\n\nSource: results/motion_generalization_validation50/ate_by_family_condition.png"
+    },
+    {
+      "number": 34,
+      "title": "Representative drive: mixed reference combined",
+      "stage": "Validation run: 50 trials per family and condition",
+      "seconds": 0,
+      "source": "results/motion_generalization_validation50/representatives/mixed_reference_combined.png",
+      "notes": "Appendix. Use for questions only.\n\nSupplementary graph from this development stage. Read the units and legend on the original figure. These results belong to the indicated run and should not be mixed with the final 100-trial-per-cell study.\n\nSource: results/motion_generalization_validation50/representatives/mixed_reference_combined.png"
+    },
+    {
+      "number": 35,
+      "title": "Representative drive: mixed reference nominal",
+      "stage": "Validation run: 50 trials per family and condition",
+      "seconds": 0,
+      "source": "results/motion_generalization_validation50/representatives/mixed_reference_nominal.png",
+      "notes": "Appendix. Use for questions only.\n\nSupplementary graph from this development stage. Read the units and legend on the original figure. These results belong to the indicated run and should not be mixed with the final 100-trial-per-cell study.\n\nSource: results/motion_generalization_validation50/representatives/mixed_reference_nominal.png"
+    },
+    {
+      "number": 36,
+      "title": "Representative drive: straight combined",
+      "stage": "Validation run: 50 trials per family and condition",
+      "seconds": 0,
+      "source": "results/motion_generalization_validation50/representatives/straight_combined.png",
+      "notes": "Appendix. Use for questions only.\n\nSupplementary graph from this development stage. Read the units and legend on the original figure. These results belong to the indicated run and should not be mixed with the final 100-trial-per-cell study.\n\nSource: results/motion_generalization_validation50/representatives/straight_combined.png"
+    },
+    {
+      "number": 37,
+      "title": "Representative drive: straight nominal",
+      "stage": "Validation run: 50 trials per family and condition",
+      "seconds": 0,
+      "source": "results/motion_generalization_validation50/representatives/straight_nominal.png",
+      "notes": "Appendix. Use for questions only.\n\nSupplementary graph from this development stage. Read the units and legend on the original figure. These results belong to the indicated run and should not be mixed with the final 100-trial-per-cell study.\n\nSource: results/motion_generalization_validation50/representatives/straight_nominal.png"
+    },
+    {
+      "number": 38,
+      "title": "Representative drive: variable speed combined",
+      "stage": "Validation run: 50 trials per family and condition",
+      "seconds": 0,
+      "source": "results/motion_generalization_validation50/representatives/variable_speed_combined.png",
+      "notes": "Appendix. Use for questions only.\n\nSupplementary graph from this development stage. Read the units and legend on the original figure. These results belong to the indicated run and should not be mixed with the final 100-trial-per-cell study.\n\nSource: results/motion_generalization_validation50/representatives/variable_speed_combined.png"
+    },
+    {
+      "number": 39,
+      "title": "Representative drive: variable speed nominal",
+      "stage": "Validation run: 50 trials per family and condition",
+      "seconds": 0,
+      "source": "results/motion_generalization_validation50/representatives/variable_speed_nominal.png",
+      "notes": "Appendix. Use for questions only.\n\nSupplementary graph from this development stage. Read the units and legend on the original figure. These results belong to the indicated run and should not be mixed with the final 100-trial-per-cell study.\n\nSource: results/motion_generalization_validation50/representatives/variable_speed_nominal.png"
+    },
+    {
+      "number": 40,
+      "title": "Error by sensor condition",
+      "stage": "Pilot: 2 trials per cell, 2 motion families, 2 conditions",
+      "seconds": 0,
+      "source": "results/motion_generalization_pilot/ate_summary.png",
+      "notes": "Appendix. Use for questions only.\n\nSupplementary graph from this development stage. Read the units and legend on the original figure. These results belong to the indicated run and should not be mixed with the final 100-trial-per-cell study.\n\nSource: results/motion_generalization_pilot/ate_summary.png"
+    },
+    {
+      "number": 41,
+      "title": "Error by motion family",
+      "stage": "Pilot: 2 trials per cell, 2 motion families, 2 conditions",
+      "seconds": 0,
+      "source": "results/motion_generalization_pilot/ate_by_family.png",
+      "notes": "Appendix. Use for questions only.\n\nSupplementary graph from this development stage. Read the units and legend on the original figure. These results belong to the indicated run and should not be mixed with the final 100-trial-per-cell study.\n\nSource: results/motion_generalization_pilot/ate_by_family.png"
+    },
+    {
+      "number": 42,
+      "title": "Paired improvement by family and condition",
+      "stage": "Pilot: 2 trials per cell, 2 motion families, 2 conditions",
+      "seconds": 0,
+      "source": "results/motion_generalization_pilot/generalization_heatmap.png",
+      "notes": "Appendix. Use for questions only.\n\nSupplementary graph from this development stage. Read the units and legend on the original figure. These results belong to the indicated run and should not be mixed with the final 100-trial-per-cell study.\n\nSource: results/motion_generalization_pilot/generalization_heatmap.png"
+    },
+    {
+      "number": 43,
+      "title": "Fixed and adaptive error: nominal",
+      "stage": "Pilot: 2 trials per cell, 2 motion families, 2 conditions",
+      "seconds": 0,
+      "source": "results/motion_generalization_pilot/ate_by_family_condition.png",
+      "notes": "Appendix. Use for questions only.\n\nThis is the nominal panel of the original family-by-condition figure. Error bars show ±1.96 standard errors, as labeled in the original. These are separate-estimator mean intervals, not the paired bootstrap confidence intervals for their difference.\n\nSource: results/motion_generalization_pilot/ate_by_family_condition.png"
+    },
+    {
+      "number": 44,
+      "title": "Fixed and adaptive error: combined",
+      "stage": "Pilot: 2 trials per cell, 2 motion families, 2 conditions",
+      "seconds": 0,
+      "source": "results/motion_generalization_pilot/ate_by_family_condition.png",
+      "notes": "Appendix. Use for questions only.\n\nThis is the combined panel of the original family-by-condition figure. Error bars show ±1.96 standard errors, as labeled in the original. These are separate-estimator mean intervals, not the paired bootstrap confidence intervals for their difference.\n\nSource: results/motion_generalization_pilot/ate_by_family_condition.png"
+    },
+    {
+      "number": 45,
+      "title": "Representative drive: s turn combined",
+      "stage": "Pilot: 2 trials per cell, 2 motion families, 2 conditions",
+      "seconds": 0,
+      "source": "results/motion_generalization_pilot/representatives/s_turn_combined.png",
+      "notes": "Appendix. Use for questions only.\n\nSupplementary graph from this development stage. Read the units and legend on the original figure. These results belong to the indicated run and should not be mixed with the final 100-trial-per-cell study.\n\nSource: results/motion_generalization_pilot/representatives/s_turn_combined.png"
+    },
+    {
+      "number": 46,
+      "title": "Representative drive: s turn nominal",
+      "stage": "Pilot: 2 trials per cell, 2 motion families, 2 conditions",
+      "seconds": 0,
+      "source": "results/motion_generalization_pilot/representatives/s_turn_nominal.png",
+      "notes": "Appendix. Use for questions only.\n\nSupplementary graph from this development stage. Read the units and legend on the original figure. These results belong to the indicated run and should not be mixed with the final 100-trial-per-cell study.\n\nSource: results/motion_generalization_pilot/representatives/s_turn_nominal.png"
+    },
+    {
+      "number": 47,
+      "title": "Representative drive: straight combined",
+      "stage": "Pilot: 2 trials per cell, 2 motion families, 2 conditions",
+      "seconds": 0,
+      "source": "results/motion_generalization_pilot/representatives/straight_combined.png",
+      "notes": "Appendix. Use for questions only.\n\nSupplementary graph from this development stage. Read the units and legend on the original figure. These results belong to the indicated run and should not be mixed with the final 100-trial-per-cell study.\n\nSource: results/motion_generalization_pilot/representatives/straight_combined.png"
+    },
+    {
+      "number": 48,
+      "title": "Representative drive: straight nominal",
+      "stage": "Pilot: 2 trials per cell, 2 motion families, 2 conditions",
+      "seconds": 0,
+      "source": "results/motion_generalization_pilot/representatives/straight_nominal.png",
+      "notes": "Appendix. Use for questions only.\n\nSupplementary graph from this development stage. Read the units and legend on the original figure. These results belong to the indicated run and should not be mixed with the final 100-trial-per-cell study.\n\nSource: results/motion_generalization_pilot/representatives/straight_nominal.png"
+    }
+  ],
+  "graphCoverage": [
+    {
+      "file": "results/monte_carlo/ate_summary.png",
+      "sha256": "726400d916919f72447bb033e5643a2f03817d156657fbab81bfa79c0debcd97",
+      "slides": [
+        7
+      ],
+      "embeddedSource": "results/monte_carlo/ate_summary.png"
+    },
+    {
+      "file": "results/motion_generalization/ate_by_family.png",
+      "sha256": "a10435e8d5ed2f00cca7d2616535d50e4fdee4c7298a5ed6a010999168936391",
+      "slides": [
+        14
+      ],
+      "embeddedSource": "results/motion_generalization/ate_by_family.png"
+    },
+    {
+      "file": "results/motion_generalization/ate_by_family_condition.png",
+      "sha256": "14c316aebd788c237c1e9bfc5e181dfdea4301a68c3a8be6dee3a30d173bb34e",
+      "slides": [
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "embeddedSource": "results/motion_generalization/ate_by_family_condition.png"
+    },
+    {
+      "file": "results/motion_generalization/ate_summary.png",
+      "sha256": "864b62e22ed0fdd1dbf501d35c221ba5e013f2d7fbdafc04b1f4b678fd60eeb8",
+      "slides": [
+        9
+      ],
+      "embeddedSource": "results/motion_generalization/ate_summary.png"
+    },
+    {
+      "file": "results/motion_generalization/generalization_heatmap.png",
+      "sha256": "485da284cd01775011d2791ed0f15fbd0b7fc0a233535f8b794851dd32d226c6",
+      "slides": [
+        10
+      ],
+      "embeddedSource": "results/motion_generalization/generalization_heatmap.png"
+    },
+    {
+      "file": "results/motion_generalization/representatives/mixed_reference_combined.png",
+      "sha256": "6553b8aa3520706c8d30413623b2f5a4f26cdd55dd585a41a1c6969e76b9827a",
+      "slides": [
+        20
+      ],
+      "embeddedSource": "results/motion_generalization/representatives/mixed_reference_combined.png"
+    },
+    {
+      "file": "results/motion_generalization/representatives/mixed_reference_nominal.png",
+      "sha256": "60adff9bcf941ce1dd824837ff05d29989e83ecdeca422e82a247075b31bc005",
+      "slides": [
+        21
+      ],
+      "embeddedSource": "results/motion_generalization/representatives/mixed_reference_nominal.png"
+    },
+    {
+      "file": "results/motion_generalization/representatives/straight_combined.png",
+      "sha256": "34e646011f9668cfa0f3b4af7baf689f6e1916980a4572941fa1432d8f4187be",
+      "slides": [
+        22
+      ],
+      "embeddedSource": "results/motion_generalization/representatives/straight_combined.png"
+    },
+    {
+      "file": "results/motion_generalization/representatives/straight_nominal.png",
+      "sha256": "798a6653c415a43c29e3f71c4360110a625de3ae4e934e2474a47bc47cc023f8",
+      "slides": [
+        23
+      ],
+      "embeddedSource": "results/motion_generalization/representatives/straight_nominal.png"
+    },
+    {
+      "file": "results/motion_generalization/representatives/variable_speed_combined.png",
+      "sha256": "abb5339b78ad044c066abe56c2f2bb92a7118cb3b8440aa627751fe5bbdcd707",
+      "slides": [
+        24
+      ],
+      "embeddedSource": "results/motion_generalization/representatives/variable_speed_combined.png"
+    },
+    {
+      "file": "results/motion_generalization/representatives/variable_speed_nominal.png",
+      "sha256": "05826438463349284f009630288e687a876d5dbe0c2549adca0744c283fa04f6",
+      "slides": [
+        25
+      ],
+      "embeddedSource": "results/motion_generalization/representatives/variable_speed_nominal.png"
+    },
+    {
+      "file": "results/motion_generalization_default_check/adaptive_diagnostics.png",
+      "sha256": "3dd23377dc999f33ba1caf8f9acf9b9f36397ca93316e2bdc7f4f52edb92bbfc",
+      "slides": [
+        6
+      ],
+      "embeddedSource": "results/update2/adaptive_diagnostics.png"
+    },
+    {
+      "file": "results/motion_generalization_default_check/error_comparison.png",
+      "sha256": "e430635370e8b28ad619931a0cc6547056105b292b436bf4b12107bbd3118be8",
+      "slides": [
+        13
+      ],
+      "embeddedSource": "results/update2/error_comparison.png"
+    },
+    {
+      "file": "results/motion_generalization_default_check/sensor_degradation.png",
+      "sha256": "aed5757d4a6750435a4b6b218118494f91b63262e567b461418bbf283cbaed5a",
+      "slides": [
+        4
+      ],
+      "embeddedSource": "results/update2/sensor_degradation.png"
+    },
+    {
+      "file": "results/motion_generalization_default_check/trajectory_comparison.png",
+      "sha256": "fa11b3766d7286147134f020b5a21f4278866cd1a24b483b2ffdb56a890f5d91",
+      "slides": [
+        5
+      ],
+      "embeddedSource": "results/update2/trajectory_comparison.png"
+    },
+    {
+      "file": "results/motion_generalization_pilot/ate_by_family.png",
+      "sha256": "841834c52f3b8376d32a36cc31202c34a6956399f87a7892cff8f406d8e3fec8",
+      "slides": [
+        41
+      ],
+      "embeddedSource": "results/motion_generalization_pilot/ate_by_family.png"
+    },
+    {
+      "file": "results/motion_generalization_pilot/ate_by_family_condition.png",
+      "sha256": "8cc92be89842173088cef1ab0b97b7c3eaba46e56341449819fb31dc53bc3d04",
+      "slides": [
+        43,
+        44
+      ],
+      "embeddedSource": "results/motion_generalization_pilot/ate_by_family_condition.png"
+    },
+    {
+      "file": "results/motion_generalization_pilot/ate_summary.png",
+      "sha256": "5695dc6e78fd490b6d4e60f95acff3a07e1d15b74a58b216f53ab92887d22166",
+      "slides": [
+        40
+      ],
+      "embeddedSource": "results/motion_generalization_pilot/ate_summary.png"
+    },
+    {
+      "file": "results/motion_generalization_pilot/generalization_heatmap.png",
+      "sha256": "84cfbbee24ada8c07c7a125b92994c741a3b53f0f6488ebb99ccad9967d10bfd",
+      "slides": [
+        42
+      ],
+      "embeddedSource": "results/motion_generalization_pilot/generalization_heatmap.png"
+    },
+    {
+      "file": "results/motion_generalization_pilot/representatives/s_turn_combined.png",
+      "sha256": "963740877413641416e626fe113be0bfa393cfa761703711c49af513d84a71ef",
+      "slides": [
+        45
+      ],
+      "embeddedSource": "results/motion_generalization_pilot/representatives/s_turn_combined.png"
+    },
+    {
+      "file": "results/motion_generalization_pilot/representatives/s_turn_nominal.png",
+      "sha256": "8ec0607c3a3447f3e20a433f51c1d1c76e0af82d464db3f4bdea366707f943df",
+      "slides": [
+        46
+      ],
+      "embeddedSource": "results/motion_generalization_pilot/representatives/s_turn_nominal.png"
+    },
+    {
+      "file": "results/motion_generalization_pilot/representatives/straight_combined.png",
+      "sha256": "c91d3b800ae3ae118ae6d7a3ed66ed1dfc1c7f4cd5a19a8d494b8a9c6bc3b16d",
+      "slides": [
+        47
+      ],
+      "embeddedSource": "results/motion_generalization_pilot/representatives/straight_combined.png"
+    },
+    {
+      "file": "results/motion_generalization_pilot/representatives/straight_nominal.png",
+      "sha256": "f509de819bcd9d9bec2a9519e9e7fe83269fa584d88283ce7e65bd318a074782",
+      "slides": [
+        48
+      ],
+      "embeddedSource": "results/motion_generalization_pilot/representatives/straight_nominal.png"
+    },
+    {
+      "file": "results/motion_generalization_validation50/ate_by_family.png",
+      "sha256": "0d6f2a2f0631edae2f401ec96783d8901094e3b012b4c212a43864f56d57c606",
+      "slides": [
+        27
+      ],
+      "embeddedSource": "results/motion_generalization_validation50/ate_by_family.png"
+    },
+    {
+      "file": "results/motion_generalization_validation50/ate_by_family_condition.png",
+      "sha256": "9a2bbce476566ee7b41f5456a29bb40fc883dea68d7f68d0163308dfcb3e2cb2",
+      "slides": [
+        29,
+        30,
+        31,
+        32,
+        33
+      ],
+      "embeddedSource": "results/motion_generalization_validation50/ate_by_family_condition.png"
+    },
+    {
+      "file": "results/motion_generalization_validation50/ate_summary.png",
+      "sha256": "097b05d117e80365a609f7f24ede1b89c9fc053329ea8b360ccc7ba0a361dba0",
+      "slides": [
+        26
+      ],
+      "embeddedSource": "results/motion_generalization_validation50/ate_summary.png"
+    },
+    {
+      "file": "results/motion_generalization_validation50/generalization_heatmap.png",
+      "sha256": "ee17af4ceffb9e41ae274cfd4cb4ff13376f1c7488687d7081500db83c574f4b",
+      "slides": [
+        28
+      ],
+      "embeddedSource": "results/motion_generalization_validation50/generalization_heatmap.png"
+    },
+    {
+      "file": "results/motion_generalization_validation50/representatives/mixed_reference_combined.png",
+      "sha256": "5f5640e62b6a73066bb93f56f4360952a73916e89d62728899190c2ba95afa7f",
+      "slides": [
+        34
+      ],
+      "embeddedSource": "results/motion_generalization_validation50/representatives/mixed_reference_combined.png"
+    },
+    {
+      "file": "results/motion_generalization_validation50/representatives/mixed_reference_nominal.png",
+      "sha256": "732ac9949eb606a5eb44446dc3434017d72a53c5c24ae140c5e263599c3a188a",
+      "slides": [
+        35
+      ],
+      "embeddedSource": "results/motion_generalization_validation50/representatives/mixed_reference_nominal.png"
+    },
+    {
+      "file": "results/motion_generalization_validation50/representatives/straight_combined.png",
+      "sha256": "57651432a0fb840209915b65461429dcb94eeeda01b04b61b388409ed4f51b0e",
+      "slides": [
+        36
+      ],
+      "embeddedSource": "results/motion_generalization_validation50/representatives/straight_combined.png"
+    },
+    {
+      "file": "results/motion_generalization_validation50/representatives/straight_nominal.png",
+      "sha256": "282aac32facac9e94b5ff91a2b6f0793c80d9984f99d9fe5909afd9e588e6135",
+      "slides": [
+        37
+      ],
+      "embeddedSource": "results/motion_generalization_validation50/representatives/straight_nominal.png"
+    },
+    {
+      "file": "results/motion_generalization_validation50/representatives/variable_speed_combined.png",
+      "sha256": "b1b4620f9c4c8026c930665e6258db728d0bef724c119bfca64cd2a06e7e41e9",
+      "slides": [
+        38
+      ],
+      "embeddedSource": "results/motion_generalization_validation50/representatives/variable_speed_combined.png"
+    },
+    {
+      "file": "results/motion_generalization_validation50/representatives/variable_speed_nominal.png",
+      "sha256": "4667370deeb8de68281b4c2b531c5a2d967cf363a19a79972683eece6dbd73a8",
+      "slides": [
+        39
+      ],
+      "embeddedSource": "results/motion_generalization_validation50/representatives/variable_speed_nominal.png"
+    },
+    {
+      "file": "results/update1/position_error.png",
+      "sha256": "8e685ef3404f4b20309f2522f7da670629d3de49b4f99b8ba11254dac2393293",
+      "slides": [
+        3
+      ],
+      "embeddedSource": "results/update1/position_error.png"
+    },
+    {
+      "file": "results/update1/sensor_measurements.png",
+      "sha256": "0204f4f337ae2f62a326c20e00c6d4744f242a514e2ff5ee8a47b20e9bd9c583",
+      "slides": [
+        2
+      ],
+      "embeddedSource": "results/update1/sensor_measurements.png"
+    },
+    {
+      "file": "results/update1/trajectory_comparison.png",
+      "sha256": "931ff1e4012c778fbb97d692507554972d9998d8c0e1c7d262d18bbdf81c653d",
+      "slides": [
+        3
+      ],
+      "embeddedSource": "results/update1/trajectory_comparison.png"
+    },
+    {
+      "file": "results/update1/yaw_error.png",
+      "sha256": "451fac1f6afd7bd942382f3561e3ef2d9d0b48271e6d07abf64abb040b7a7e9e",
+      "slides": [
+        12
+      ],
+      "embeddedSource": "results/update1/yaw_error.png"
+    },
+    {
+      "file": "results/update2/adaptive_diagnostics.png",
+      "sha256": "3dd23377dc999f33ba1caf8f9acf9b9f36397ca93316e2bdc7f4f52edb92bbfc",
+      "slides": [
+        6
+      ],
+      "embeddedSource": "results/update2/adaptive_diagnostics.png"
+    },
+    {
+      "file": "results/update2/error_comparison.png",
+      "sha256": "e430635370e8b28ad619931a0cc6547056105b292b436bf4b12107bbd3118be8",
+      "slides": [
+        13
+      ],
+      "embeddedSource": "results/update2/error_comparison.png"
+    },
+    {
+      "file": "results/update2/sensor_degradation.png",
+      "sha256": "aed5757d4a6750435a4b6b218118494f91b63262e567b461418bbf283cbaed5a",
+      "slides": [
+        4
+      ],
+      "embeddedSource": "results/update2/sensor_degradation.png"
+    },
+    {
+      "file": "results/update2/trajectory_comparison.png",
+      "sha256": "fa11b3766d7286147134f020b5a21f4278866cd1a24b483b2ffdb56a890f5d91",
+      "slides": [
+        5
+      ],
+      "embeddedSource": "results/update2/trajectory_comparison.png"
+    }
+  ]
+}
