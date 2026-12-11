@@ -1,0 +1,59 @@
+ROVER ODOMETRY DEMO - NARRATION SCRIPT
+Duration: 2 minutes 35 seconds. Video has captions and intentionally no audio.
+Record in your own voice. Follow each time window; pause briefly after short sentences.
+This is an animated replay of computed outputs, not a live hardware recording.
+
+00:00:00 - 00:00:10
+Can changing sensor confidence help a rover track its position? This software demo compares fixed and adaptive fusion in simulation.
+
+00:00:10 - 00:00:17
+We define speed and steering, then integrate them into a known path: sixty seconds, sampled twenty times per second.
+
+00:00:17 - 00:00:25
+We add noise, bias, and scheduled failures. During the drive, neither filter receives the true path or failure schedule.
+
+00:00:25 - 00:00:33
+Here is the command and captured output from a fresh combined-fault run. The seed makes this example reproducible.
+
+00:00:33 - 00:00:40
+Both filters receive identical sensor readings. The adaptive version changes the weights assigned to wheel and visual measurements.
+
+00:00:40 - 00:00:55
+Watch the sixty-second replay. Black is the true path, red is fixed fusion, and blue is adaptive fusion. Initially, both estimates stay close.
+
+00:00:55 - 00:01:05
+At fifteen seconds, simulated wheel slip begins. The adaptive filter detects disagreement and reduces its trust in wheel measurements.
+
+00:01:05 - 00:01:13
+Visual degradation now adds noise, bias, and missing measurements. The adaptive filter uses sensor disagreement and the simulated visual-quality signal.
+
+00:01:13 - 00:01:23
+The gyro also becomes noisier and develops extra bias. This version adapts wheel and visual confidence, but does not directly adapt gyro confidence.
+
+00:01:23 - 00:01:31
+As vision recovers, its covariance multiplier returns toward normal. The adaptive estimate has accumulated less position error in this example.
+
+00:01:31 - 00:01:40
+All injected faults have ended. Earlier position errors remain: reducing further drift does not automatically correct the entire estimated path.
+
+00:01:40 - 00:01:48
+For this one drive, position root-mean-square error falls from two point six zero nine meters to zero point six four three meters.
+
+00:01:48 - 00:01:56
+A single example is not enough. We also compare the methods across repeated trials with different random measurements and motion variations.
+
+00:01:56 - 00:02:08
+The main study includes five thousand paired trials: ten motion families, five sensor conditions, and one hundred trials per combination. Settings remain fixed.
+
+00:02:08 - 00:02:21
+Pooled mean position error falls from zero point nine five two to zero point three three seven meters, a sixty-four point six percent reduction in pooled means.
+
+00:02:21 - 00:02:35
+The benefit is strongest under wheel and visual degradation. Next steps are broader failure tests, direct gyro fault handling, and real rover data. These are simulation results.
+
+RECORDING AND SHARING
+1. Import Rover_Odometry_Demo.mp4 into your video editor and add a voice-over track.
+2. Record the script while watching the video. Keep the 60-second replay timing intact.
+3. Export as MP4, then upload to your preferred video host with view-only access.
+4. Check the link in a signed-out browser before adding it to the paper.
+5. The paper's demo-link exemption remains in place unless you choose to add a link.

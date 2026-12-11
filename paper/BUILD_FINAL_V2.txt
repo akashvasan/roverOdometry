@@ -1,0 +1,51 @@
+FINAL REPORT V2 - IEEE CONFERENCE FORMAT
+
+Main source: FRI_Fall_2026_final_v2.tex
+Bibliography: final_references_v2.bib
+Generated figures and table fragments: final_assets_v2/
+PDF: ../output/pdf/FRI_Fall_2026_final_v2.pdf
+
+Build from the repository root:
+    make -C paper v2
+
+Requirements: Python with NumPy and Matplotlib; Tectonic.
+The first Tectonic run may download standard TeX packages and fonts.
+Asset generation reads saved results and reconstructs trajectories from recorded
+seeds. It does not change estimator code or rerun the estimator experiments.
+
+Overleaf: upload the v2 source ZIP and select FRI_Fall_2026_final_v2.tex as
+the main document. Generated assets are included, so Python is not required.
+Use pdfLaTeX and BibTeX, or let Overleaf manage the bibliography.
+
+V2 implements review items 5-9 and 13-22:
+- Explains heuristic parameter roles and the lack of systematic tuning evidence.
+- Adds paired win rates, failure rates, final-position error, and heading RMSE.
+- Adds post hoc speed, distance, and turning descriptors during wheel faults.
+- Adds a per-sample algorithm box and clarifies process-noise units, update order,
+  sensor-level covariance scaling, and heuristic residual normalization.
+- Adds speed profiles, fault interval markers, and distinct line styles.
+- Highlights displayed best ATE values and improves table labels and precision.
+- Shortens development history and consolidates limitations.
+- Adds Zhang et al. (2020) on adaptive noise-covariance estimation.
+- Uses the requested main branch repository link and reproduction instructions.
+- Adds live DOI links and PDF title/author metadata.
+
+Evidence and scope:
+    Main study: results/motion_generalization (5,000 paired trials).
+    Separate seed check: results/motion_generalization_validation50 (2,500).
+    Earlier study: results/monte_carlo (500).
+    Development examples: results/update1 and results/update2.
+    final_assets_v2/evidence.json contains checked means, new summaries, hashes,
+    and all ten families' wheel-fault motion descriptors.
+    Motion descriptors integrate velocity using left endpoints over [15,27) s.
+    Family comparisons are descriptive and do not establish causal mechanisms.
+    No ablation, parameter sensitivity, or additional fault study is claimed.
+
+Reference checks:
+    Zhang et al. author manuscript: https://pmc.ncbi.nlm.nih.gov/articles/PMC8638515/
+    Lou and Kovecses corrigendum: https://doi.org/10.1016/j.mechmachtheory.2026.106406
+    The corrigendum corrects references, not scientific content or conclusions;
+    the report's technical summary of the original article is retained.
+
+The existing v1 sources and PDF are preserved. The demo-link exception remains.
+No GitHub merge or publication is performed by this build.

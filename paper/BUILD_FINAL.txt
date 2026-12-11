@@ -1,0 +1,35 @@
+FINAL REPORT DRAFT - IEEE CONFERENCE FORMAT
+
+Main source: FRI_Fall_2026_final.tex
+Bibliography: final_references.bib
+Figures and generated table fragments: final_assets/
+Compiled PDF in the repository: ../output/pdf/FRI_Fall_2026_final.pdf
+
+Build from the repository root:
+    make -C paper
+
+Requirements: Python with NumPy and Matplotlib; Tectonic.
+The first Tectonic run may download IEEEtran and standard TeX packages.
+The asset script reads saved results and recreates illustrative reference paths
+from recorded seeds; it does not rerun or change the estimator experiments.
+
+Overleaf:
+    Upload the source ZIP as a project.
+    Select FRI_Fall_2026_final.tex as the main document.
+    Use pdfLaTeX and BibTeX, or let Overleaf manage the bibliography.
+    All generated assets are included; Python is not needed to compile the ZIP.
+
+Scope:
+    Six required content areas are present, plus Discussion and Future Work.
+    The report must stay within eight pages, including references.
+    The demo-video link is omitted under the author's confirmed exception.
+    The original FRI_Fall_2026_methods.tex and references.bib are preserved.
+    This is a first complete draft for author review, not a submitted report.
+
+Evidence:
+    Main study: results/motion_generalization (5,000 paired trials).
+    Separate seed check: results/motion_generalization_validation50 (2,500).
+    Earlier study: results/monte_carlo (500).
+    Development examples: results/update1 and results/update2.
+    final_assets/evidence.json records input hashes and table verification.
+    Studies are reported separately rather than combined into one sample.

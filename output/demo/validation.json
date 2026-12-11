@@ -1,0 +1,11 @@
+{
+  "duration_seconds": 155,
+  "resolution": "1920x1080",
+  "frames": 3100,
+  "fps": 20,
+  "audio_streams": 0,
+  "example_reproduced_exactly": true,
+  "caption_timing_checked": true,
+  "encoded_sample_frames_reviewed": true,
+  "sha256": "e24ee50fdf4e305a9e0ac186d725b20d925a7c545a8a5cab74da65cc94654535"
+}

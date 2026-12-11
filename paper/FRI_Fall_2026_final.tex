@@ -1,0 +1,246 @@
+\RequirePackage[T1]{fontenc}
+\documentclass[conference]{IEEEtran}
+% IEEE conference dimensions, typography, and column spacing are unchanged.
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{final_assets/}}
+\input{final_assets/condition_rows.tex}
+\input{final_assets/paired_rows.tex}
+% Demo-video link omitted under the author's confirmed assignment exception.
+
+\begin{document}
+\title{Adaptive Sensor Confidence for Planar Rover Odometry Under Sensor Degradation}
+\author{\IEEEauthorblockN{Akash Vasan}
+\IEEEauthorblockA{Freshman Research Initiative, Space and Robotics\\
+The University of Texas at Austin\\
+Austin, Texas, USA}}
+\maketitle
+
+\begin{abstract}
+Rover odometry accumulates position error when wheel slip, unreliable visual measurements, or gyroscope drift violate fixed sensor-noise assumptions. This project evaluates a rule-based adaptive-confidence estimator that fuses wheel, inertial, and simulated visual odometry in a planar extended Kalman filter. Cross-sensor disagreement and a simulated visual-quality signal increase wheel and visual measurement covariance when their readings appear unreliable. Four estimators are compared using identical measurements within each trial. Following baseline development and a single-path Monte Carlo study, the main experiment evaluates ten motion families under five sensor conditions, with 100 trials per family and condition. Across these 5,000 paired trials, mean position root-mean-square error decreases from 0.952 meters for fixed three-sensor fusion to 0.337 meters for adaptive fusion, a 64.6 percent reduction in the pooled means. Positive mean improvements occur in all 30 family-condition combinations involving wheel slip, visual degradation, or their combination with inertial degradation. Nominal and inertial-only changes are small. These results support adaptive wheel and visual confidence within the tested simulation, while leaving real-rover performance, unreliable quality indicators, and direct inertial fault handling unresolved.
+\end{abstract}
+
+\begin{IEEEkeywords}
+rover localization, sensor fusion, extended Kalman filter, wheel slip, adaptive covariance, Monte Carlo simulation
+\end{IEEEkeywords}
+
+\section{Introduction}
+Planetary rovers must estimate their position and heading without continuous access to a global navigation satellite system. Odometry addresses this problem by accumulating small estimates of motion. Its errors also accumulate: wheel rotation can overstate travel during slip, the gyroscope in an inertial measurement unit (IMU) can distort estimated turns through bias, and visual odometry (VO) can become inaccurate or unavailable. Combining sensors provides complementary information, but an additional sensor can make localization worse if the estimator continues to trust it during a failure.
+
+The practical question in this project is whether a compact estimator can reduce this drift by changing how strongly it trusts wheel and visual measurements during a drive. The method retains a conventional extended Kalman filter (EKF) and adjusts selected measurement covariances using cross-sensor disagreement and visual quality. It requires neither a learned slip model nor a detailed wheel--soil interaction model. Its intended benefit is an interpretable mechanism that can be evaluated separately from a camera-processing pipeline.
+
+\textbf{The main claim is that bounded adaptation of wheel and visual measurement covariance reduces position error relative to otherwise matched fixed-covariance fusion under the simulated wheel and visual degradations tested here, across ten prescribed motion families.} This is a claim about a controlled planar simulation, not demonstrated planetary deployment or superiority over published localization systems. The experiments also test nominal operation and inertial degradation to identify where the approach offers little benefit.
+
+The project contributes an implemented adaptive fusion rule, a reproducible simulator with scheduled sensor disturbances, and a paired evaluation that separates measurement randomness from estimator choice. The work developed in stages: wheel-only and wheel--inertial baselines, simulated VO and fault injection, adaptive fusion, repeated trials on the original path, and finally a broader motion-family study. The main study contains 5,000 simulated drives and 20,000 estimator executions. A separate 2,500-trial run checks sensitivity to the random seed. This progression strengthens the evidence beyond a favorable single trajectory while keeping the scope and assumptions explicit.
+
+\section{Related Work}
+Wheel-slip modeling directly addresses a major source of rover odometry error. Lou and K\"ovecses distinguish conflicting and compatible slip components and combine kinematic and dynamic estimators using multi-wheel coupling and wheel--soil interaction information \cite{lou2026slip}. Their work motivates explicit treatment of wheel unreliability. The present project instead models slip as a disturbance to measured motion and reduces the influence of inconsistent readings; it does not estimate terrain properties or recover physical slip components.
+
+Visual methods provide motion information independent of wheel rotation. Soussan et al.'s LuVo uses homography-based feature matching and stereo registration for repetitive lunar terrain \cite{soussan2025luvo}. Zhang et al. combine vision, LiDAR, and plane constraints to improve planetary-rover odometry \cite{zhang2025visual}. These systems address sensing and geometric estimation in ways that the present measurement-level simulator does not. Here, VO is a noisy velocity and yaw-rate observation, rather than a result computed from images.
+
+Multi-sensor rover estimation also extends beyond planar filtering. Franchini et al. fuse wheel-derived body velocities, inertial measurements, and visual odometry using factor-graph optimization for an articulated lunar rover, with simulation and prototype validation \cite{franchini2026state}. Their three-dimensional platform model addresses vehicle geometry absent from the present study.
+
+Reliability-aware fusion is also an established research direction. Reginald et al. combine learned wheel-slip compensation, visual feature-confidence estimation, and a multi-state constraint Kalman filter \cite{reginald2025viwo}. This project studies a narrower alternative: fixed, explicit rules that inflate covariance according to disagreement and quality, without training a model. The contribution is the implementation and controlled evaluation of that variation, not the invention of adaptive sensor fusion. Published systems are contextual references rather than experimental baselines because their inputs, state representations, and datasets differ from this simulator.
+
+Field datasets provide a route beyond synthetic evaluation. BASEPROD records planetary-analogue rover traverses with multiple sensing modalities and external reference measurements \cite{gerdes2024baseprod}. It was identified in the original project plan as a candidate for real-data validation, but no BASEPROD results are claimed in this report.
+
+\section{Methods and Design}
+\subsection{State and Motion Model}
+The EKF state is
+\begin{equation}
+\mathbf{x}_k=[x_k,\ y_k,\ \psi_k,\ v_k,\ \omega_k,\ b_{g,k}]^T,
+\end{equation}
+where $x,y$ are planar position, $\psi$ is heading, $v$ is forward speed, $\omega$ is yaw rate, and $b_g$ is gyroscope bias. The process model holds speed, yaw rate, and bias constant between measurements. Position and heading use midpoint integration:
+\begin{align}
+\psi_{k+1/2}&=\psi_k+\tfrac12\omega_k\Delta t,\\
+x_{k+1}&=x_k+v_k\cos(\psi_{k+1/2})\Delta t,\\
+y_{k+1}&=y_k+v_k\sin(\psi_{k+1/2})\Delta t,\\
+\psi_{k+1}&=\operatorname{wrap}(\psi_k+\omega_k\Delta t).
+\end{align}
+Angles are wrapped to $[-\pi,\pi)$. Covariance is propagated using the process Jacobian and diagonal process noise. The implementation uses a Joseph-form measurement update and symmetrizes covariance afterward. It is a horizontal odometry model; roll, pitch, accelerometer dynamics, and terrain contact mechanics are not modeled.
+
+\subsection{Reference Trajectories}
+Each drive lasts 60~s with a 0.05~s sampling interval, yielding 1,201 time samples. The reference generator first defines forward speed and yaw rate, then integrates them to produce known position and heading. The original development path combines speed variations around 0.46~m/s with alternating steering intervals. No recorded rover path is used to generate this ground truth.
+
+The expanded study defines ten motion families: straight, gentle weave, S-turn, tight turns, stop-and-go, variable speed, sustained left turn, alternating turns, figure eight, and the original mixed reference. Fig.~\ref{fig:families} illustrates recorded examples. Separate trajectory seeds vary speed and turn-rate multipliers uniformly from 0.85 to 1.15, phase from $-0.3$ to $0.3$~rad, and timing shift from $-0.025$ to $0.025$ of the run duration. Each profile uses the parameters relevant to its construction; not every parameter changes every family. Forward motion is nonnegative, and yaw rate is clipped to $\pm0.45$~rad/s. This design tests prescribed motion diversity and local parameter variation, rather than arbitrary unseen motion distributions.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{trajectory_families.pdf}
+\caption{Reference paths for the ten motion families, using nominal-condition trial zero from the main study. Dots mark the common starting pose. Each panel has equal horizontal and vertical distance scaling, but panel limits differ. These are examples of the randomized families, not additional experimental trials.}
+\label{fig:families}
+\end{figure*}
+
+\subsection{Synthetic Measurements and Disturbances}
+Wheel observations are synthesized as
+\begin{align}
+v^w_k&=(1+s_v+\ell_{v,k})v_k+n_{v,k},\\
+\omega^w_k&=(1+s_\omega+\ell_{\omega,k})\omega_k+n_{\omega,k}.
+\end{align}
+The fixed scale errors are $s_v=0.008$ and $s_\omega=0.04$; $n$ denotes independent zero-mean Gaussian noise. Slip terms $\ell$ are zero in nominal operation. During the wheel fault, the maximum additional velocity and yaw-rate scale terms are 0.32 and 0.22. They follow a smooth profile ranging from 70\% to 100\% of those maxima within the scheduled interval.
+
+The gyroscope reports
+\begin{equation}
+\omega^g_k=\omega_k+b_g+d_k+n_{g,k},
+\end{equation}
+where a constant bias $b_g$ is sampled once per trial from a Gaussian distribution with mean 0.012~rad/s and standard deviation 0.003~rad/s. During an inertial fault, noise standard deviation increases by a factor of five and $d_k$ ramps from zero to 0.018~rad/s within the interval. The added drift returns to zero outside that interval, a simplification of physical bias evolution.
+
+VO directly observes true speed and yaw rate plus Gaussian noise. A visual fault multiplies its noise standard deviations by six, adds biases of $+0.055$~m/s and $-0.030$~rad/s, and independently drops measurements with probability 0.45. Both filters omit missing VO updates. The synthetic quality $q_k$ is 0.95 normally and, during degradation at the tested severity, is a clipped Gaussian value with mean 0.42, standard deviation 0.06, and bounds 0.05 and 0.70. It becomes zero for a dropped observation. Quality is thus deliberately informative about degradation; it is not estimated from camera images.
+
+Table~\ref{tab:sensors} gives nominal noise. The active fault intervals are 15--27~s for wheels, 25.2--43.2~s for vision, and 33--51~s for the IMU. Five conditions activate no fault, each fault individually, or all three together. All reported studies use severity 1.0. These settings are controlled stress cases, not noise parameters fitted to a physical rover.
+
+\begin{table}[t]
+\caption{Nominal Synthetic Measurement Noise}
+\label{tab:sensors}
+\centering
+\begin{tabular}{llr}
+\toprule
+Sensor & Measurement & Standard deviation\\
+\midrule
+Wheel & Forward speed & 0.018~m/s\\
+Wheel & Yaw rate & 0.060~rad/s\\
+IMU & Yaw rate & 0.008~rad/s\\
+Visual & Forward speed & 0.028~m/s\\
+Visual & Yaw rate & 0.018~rad/s\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Fixed-Covariance Baselines}
+Four estimators operate on each generated drive. Wheel-only dead reckoning integrates measured wheel speed and yaw rate. The wheel--IMU EKF fuses these observations with gyroscope yaw rate. The fixed wheel--IMU--VO EKF additionally incorporates the two visual observations. Finally, the adaptive EKF uses the same state, process model, and available measurements as the fixed three-sensor filter.
+
+When VO is available, the measurement model is
+\begin{equation}
+h(\mathbf{x}_k)=[v_k,\ \omega_k,\ \omega_k+b_{g,k},\ v_k,\ \omega_k]^T.
+\end{equation}
+Nominal measurement covariance is diagonal, using the squared standard deviations in Table~\ref{tab:sensors}. The fixed filters retain these nominal variances even when the simulator changes the actual noise or bias. Initial covariance standard deviations, in state order, are $(0.01,0.01,0.01,0.10,0.10,0.006)$ in the corresponding units. The process-noise implementation is $Q=\operatorname{diag}(\mathbf{q}^2)\Delta t$, with configured coefficients $\mathbf{q}=(0.002,0.002,0.002,0.08,0.08,0.00005)$.
+
+All estimators start at the known initial pose. EKF initial speed and yaw rate come from wheel measurements. Initial gyro bias is the median gyro-minus-wheel yaw-rate difference over the first two seconds. The offline implementation computes this calibration before processing the sequence; a deployed implementation would need a startup buffer or an explicitly causal initialization. After initialization, ground-truth pose is used only for scoring. Fault masks are used for plots and evaluation, never as estimator inputs.
+
+\subsection{Adaptive Wheel and Visual Confidence}
+Adaptation begins with disagreement between sensors. Define a bias-corrected gyro reading $\tilde\omega^g_k=\omega^g_k-\hat b_{g,k}$, using the current bias estimate. Three normalized residuals are
+\begin{align}
+r_{v,k}&=\frac{|v^w_k-v^{vo}_k|}{\sqrt{\sigma_{v,w}^2+\sigma_{v,vo}^2}},\\
+r_{w,k}&=\frac{|\omega^w_k-\tilde\omega^g_k|}{\sqrt{\sigma_{\omega,w}^2+\sigma_{\omega,g}^2}},\\
+r_{vo,k}&=\frac{|\omega^{vo}_k-\tilde\omega^g_k|}{\sqrt{\sigma_{\omega,vo}^2+\sigma_{\omega,g}^2}}.
+\end{align}
+The $\sigma$ values are nominal measurement standard deviations. The residual excesses are $e_j=\max(0,r_j-2)$. For available VO, raw wheel and visual scores are
+\begin{align}
+S^*_{w,k}&=\sqrt{(q_ke_{v,k})^2+e_{w,k}^2},\\
+S^*_{vo,k}&=\sqrt{((1-q_k)e_{v,k})^2+((1-q_k)e_{vo,k})^2}\nonumber\\
+&\quad+3\max\left(0,\frac{0.75-q_k}{0.75}\right).
+\end{align}
+Thus, translation disagreement contributes more to wheel suspicion when visual quality is high, and more to visual suspicion when quality is low. Without VO, the raw wheel score is $e_{w,k}$ and the raw visual score is 4; the unavailable visual measurement is still omitted.
+
+Scores start at zero and are smoothed using
+\begin{equation}
+S_{i,k}=S_{i,k-1}+\frac{\Delta t}{0.6+\Delta t}(S^*_{i,k}-S_{i,k-1}).
+\end{equation}
+For sensor $i$, the measurement covariance is
+\begin{equation}
+R_{i,k}=\min(80,1+\alpha_i S_{i,k}^2)R_{i,0},
+\end{equation}
+where $\alpha_w=2.5$ and $\alpha_{vo}=3.0$. The multiplier applies to both speed and yaw-rate variance for that sensor. All adaptation parameters remain fixed across reported trials. IMU measurement covariance is never adapted, although the gyro bias remains part of the estimated state. These scores are heuristic reliability indicators, not probabilities that a particular sensor has failed.
+
+\section{Experiments and Results}
+\subsection{Paired Evaluation Protocol}
+Within a trial, a single reference trajectory and sensor realization are generated and passed to all four estimators, each of which uses its supported sensor subset. The fixed and adaptive three-sensor filters receive identical readings and availability. Between trials, sensor seeds change Gaussian noise, sampled gyro bias, visual-quality fluctuations, and dropout events. Disturbance severity and timing stay fixed within each condition. Confidence intervals are computed from resulting errors; they are not trial inputs.
+
+The initial Monte Carlo experiment uses the original deterministic path with 100 trials per condition, totaling 500 paired trials. The main experiment independently seeds both trajectory parameters and sensors for every family--condition--trial combination. Ten families, five conditions, and 100 trials yield 5,000 paired trials. Its base seed is 20261207. A separate run uses base seed 7 and 50 trials per cell, totaling 2,500 paired trials; it is reported separately, not pooled with the main study. Seeds are deterministically derived from the study identifiers using a recorded SHA-256 scheme. Comparisons are paired across estimators within a cell, not across different fault conditions.
+
+The primary metric is unaligned planar absolute trajectory error (ATE), expressed as position root-mean-square error (RMSE):
+\begin{equation}
+E=\sqrt{\frac{1}{N}\sum_{k=1}^{N}\left[(\hat x_k-x_k)^2+(\hat y_k-y_k)^2\right]}.
+\end{equation}
+No post hoc trajectory alignment is applied because starting poses are shared. Secondary metrics include final position error, heading error, and final position error divided by traveled distance. A trial is flagged as a failure if ATE exceeds 5~m or relative final drift exceeds 20\%. This is an operational threshold, distinct from a numerical exception; numerical exceptions abort the experiment instead of silently dropping trials.
+
+For paired fixed and adaptive errors $E_{F,j}$ and $E_{A,j}$, absolute improvement is $D_j=E_{F,j}-E_{A,j}$ and relative improvement is $100D_j/E_{F,j}$. We distinguish the mean of those trial percentages from the percentage reduction in pooled means, $100(\bar E_F-\bar E_A)/\bar E_F$. They answer different questions and need not agree. Confidence intervals for mean paired improvements use 2,000 bootstrap resamples, retaining estimator pairs and resampling within each family--condition cell. Reported 95\% intervals are percentile intervals without multiple-comparison adjustment.
+
+\subsection{Development Experiments}
+The initial seed-7 wheel--IMU demonstration reduced position RMSE from 0.628~m for wheel-only integration to 0.217~m for fusion. This was a development check rather than evidence of an average benefit across noise realizations. In a later combined-degradation example, fixed three-sensor fusion produced 2.609~m ATE and adaptive fusion produced 0.643~m. Fig.~\ref{fig:example} shows the paths, accumulated error, and covariance response for that saved example. Inflation coincides with suspicious measurements, but the filter does not use fault timing as an input.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{development_example.pdf}
+\caption{Saved seed-7 combined-degradation development example. (a) Truth and all four estimates. (b) Position error over the drive. (c) Wheel and visual covariance multipliers produced by the adaptive filter. Wheel, visual, and IMU disturbances occur at 15--27, 25.2--43.2, and 33--51~s, respectively. This single example illustrates the mechanism; aggregate results provide the main evidence.}
+\label{fig:example}
+\end{figure*}
+
+The subsequent 500-trial original-path study preserved the same qualitative pattern. Mean fixed versus adaptive ATE was 1.000 versus 0.383~m for wheel slip, 1.812 versus 0.255~m for visual degradation, and 2.102 versus 0.624~m for combined degradation. Nominal means were 0.190 versus 0.190~m, and IMU-only means were 0.454 versus 0.452~m. Repetition supported the development observation, but the fixed trajectory motivated the larger motion-family evaluation.
+
+\subsection{Main Study Across Motion Families}
+Table~\ref{tab:results} reports means over 1,000 trials per condition in the main study. Adaptive fusion reduces error substantially when wheel or visual measurements degrade. During visual degradation, fixed three-sensor fusion has larger mean error than either wheel-only or wheel--IMU estimation, showing that adding a poorly trusted observation can hurt. Adaptive fusion reduces mean ATE to 0.199~m in that condition. Under combined degradation, it reaches 0.596~m compared with 2.017~m for fixed three-sensor fusion.
+
+\begin{table}[t]
+\caption{Main-Study Mean Position ATE (Meters)}
+\label{tab:results}
+\centering
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Condition & Wheel & W+I & Fixed & Adaptive\\
+\midrule
+\conditionrows
+\bottomrule
+\end{tabular}
+\par\smallskip\footnotesize W+I: wheel--IMU EKF. Fixed and adaptive both include VO. Each row contains 1,000 paired trials across ten families.
+\end{table}
+
+Across all 5,000 main-study trials, mean ATE falls from 0.952 to 0.337~m. This is a 64.6\% reduction in pooled means. The mean paired absolute improvement is 0.6146~m, with a stratified 95\% bootstrap interval of [0.6067, 0.6221]~m. The mean of individual trial percentage improvements is 40.13\%, with interval [39.95, 40.30]\%. The smaller latter value reflects the equal contribution of nearly unchanged nominal and IMU-only trials, whereas the ratio of pooled means gives greater influence to large-error trials. These pooled quantities also depend on the deliberately equal weighting of the five conditions; they are not estimates for an unknown operational fault frequency.
+
+Table~\ref{tab:paired} separates practical effect sizes by condition. Nominal mean improvement is only about 0.095~mm, while IMU-only improvement is about 1.20~mm. Although their pooled intervals exclude zero, these changes are small compared with the reductions under wheel, visual, and combined faults. The current method should therefore not be presented as an effective solution to inertial degradation.
+
+\begin{table}[t]
+\caption{Paired Adaptive Improvement in the Main Study}
+\label{tab:paired}
+\centering
+\footnotesize
+\begin{tabular}{lrrr}
+\toprule
+Condition & Mean $D$ (m) & 95\% CI for $\bar D$ (m) & Mean (\%)\\
+\midrule
+\pairedrows
+\bottomrule
+\end{tabular}
+\par\smallskip\footnotesize Positive values favor adaptation. Percentages are averaged per paired trial, not calculated from the ratio of pooled means. Intervals are stratified bootstrap intervals.
+\end{table}
+
+Fig.~\ref{fig:heatmap} resolves the results by motion family. Mean paired improvement is positive in all 30 wheel-slip, visual-degradation, and combined-degradation cells. Each of those cells also has a positive lower bound for its paired absolute-improvement interval. This is consistent evidence across the tested motion recipes, though the cell intervals are unadjusted for multiple comparisons. IMU-only improvement is positive in nine families and slightly negative in one. The near-zero nominal and inertial entries make the adaptation's limited scope visible.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{family_improvement.pdf}
+\caption{Mean paired percentage improvement in position ATE over fixed three-sensor fusion, with 100 trials per cell. Positive values favor adaptation. The annotations show effect sizes; they do not encode statistical significance. Benefits concentrate in conditions that degrade the wheel or visual measurements.}
+\label{fig:heatmap}
+\end{figure}
+
+The 95th percentile of ATE over all conditions decreases from 2.665~m to 0.752~m. Under the stated failure rule, fixed three-sensor fusion fails in 228 of 5,000 trials (4.56\%), while adaptive fusion has zero observed failures. Fixed-filter failures occur in 48 visual-degradation trials and 180 combined-degradation trials. Zero observed failures is limited to this finite experimental grid and does not establish zero deployment risk. No numerical failures were recorded.
+
+\subsection{Reproducibility and Separate-Seed Check}
+The separate 2,500-trial study produces pooled means of 0.949~m for fixed fusion and 0.333~m for adaptive fusion, a 64.9\% reduction. All 30 cells involving wheel or visual faults again have positive mean paired improvements and positive absolute-improvement interval lower bounds. This is a repeatability check under a different seed, not a test on a new sensor model or unseen family distribution.
+
+The repository stores per-trial metrics, complete configurations, seed derivations, source hashes, and aggregate statistics. The main-study audit checks all 50 family--condition cells and reproduces trial zero in every cell, covering 200 estimator executions. Its maximum reproduced metric difference is zero. Paper table means were also checked directly against the saved 20,000-row metric file. Code and result artifacts are maintained in the project's \texttt{devBranch} branch\footnote{\url{https://github.com/akashvasan/roverOdometry/tree/devBranch}}. Reproducibility supports traceability of the reported simulation; it does not validate its physical realism.
+
+\section{Discussion and Future Work}
+The results suggest that appropriate measurement weighting can matter as much as the number of available sensors. A fixed covariance accurately describes only the assumed nominal noise, while the simulated faults introduce systematic bias, increased dispersion, and missing observations. The adaptive filter responds by reducing the influence of wheel and visual readings that disagree with the other available evidence. The matched fixed/adaptive comparison isolates this policy within the implemented model.
+
+Several limitations bound that interpretation. First, ground truth and estimator propagation share the same planar midpoint model. There is no terrain-induced lateral motion, three-dimensional attitude change, timestamp mismatch, or structural vehicle-model error. Second, noise is drawn from configured distributions at one severity and fixed fault timings. The ten motion families broaden path coverage but remain designed, short-duration simulations. Third, VO and its quality are synthetic. Although the estimator never reads a degradation mask, the quality signal is generated to correlate with the fault schedule, making fault attribution easier than it may be in real imagery.
+
+Fourth, cross-sensor disagreement alone cannot always identify which sensor is wrong. This is especially relevant when the gyro is degraded, since it participates in both rotation residuals and is not downweighted. Fifth, there is no direct comparison with robust-loss fusion, measurement rejection, learned compensation, or published systems. No ablation isolates the effects of quality, smoothing, or the two separate adaptive channels. Finally, this work measures trajectory accuracy rather than calibration of the EKF's reported uncertainty, and it does not establish real-time performance on rover hardware. Adaptation can reduce further error accumulation without removing all position error already integrated during a fault.
+
+The most direct next experiments are severity and duration sweeps with frozen estimator settings, followed by ablations that enable wheel adaptation, visual adaptation, and quality information separately. Delayed or misleading quality signals would test dependence on the current informative simulator. Extending the model with IMU fault detection and covariance adaptation would address the observed inertial limitation, while requiring care to distinguish gyro faults from wheel or visual faults. Consistency tests could assess whether predicted state uncertainty matches actual errors.
+
+Real-data validation should then derive VO and quality from images and align them with wheel and IMU measurements. BASEPROD is a candidate because it provides planetary-analogue traverses and reference sensing \cite{gerdes2024baseprod}. A fair evaluation would freeze tuning before scoring selected traverses, document synchronization and calibration, and distinguish startup processing from online operation. Longer routes, reversing motion, outliers, and calibration perturbations would further test robustness beyond the current motion recipes.
+
+\section{Conclusion}
+This project implemented and evaluated adaptive wheel and visual confidence in a planar rover EKF. In a paired 5,000-trial simulation spanning ten motion families and five conditions, it reduced pooled mean position ATE from 0.952 to 0.337~m relative to matched fixed three-sensor fusion. Improvements were consistent across the tested wheel-slip, visual-degradation, and combined-fault cells, and repeated with a separate random seed. Nominal and IMU-only gains were small. The study supports an interpretable covariance-adaptation mechanism under controlled synthetic degradation, while identifying realistic quality estimation, IMU fault handling, broader stress tests, and real-rover validation as the next steps.
+
+\bibliographystyle{IEEEtran}
+\bibliography{final_references}
+\end{document}

@@ -1,0 +1,55 @@
+{
+  "main_paired_trials": 5000,
+  "mean_ate_by_estimator": {
+    "wheel_only": 0.9908627708914097,
+    "wheel_imu_ekf": 0.9495938272544642,
+    "fixed_vo_ekf": 0.9520261027077437,
+    "adaptive_vo_ekf": 0.3374279212665919
+  },
+  "paired": {
+    "trial_count": 5000,
+    "fixed_ate_m": {
+      "mean": 0.9520261027077437,
+      "median": 0.6887354021514183,
+      "std": 0.8487836746066274,
+      "p95": 2.6650645674120774
+    },
+    "adaptive_ate_m": {
+      "mean": 0.3374279212665919,
+      "median": 0.2972883704974104,
+      "std": 0.21734744594349678,
+      "p95": 0.7520928618519317
+    },
+    "absolute_improvement_m": {
+      "mean": 0.6145981814411517,
+      "median": 0.3281499945718571,
+      "std": 0.7445897825610898,
+      "p95": 2.1116221296125386
+    },
+    "relative_improvement_percent": {
+      "mean": 40.132801695166485,
+      "median": 48.23996536763586,
+      "std": 36.14528652145628,
+      "p95": 91.81535949135134
+    },
+    "absolute_mean_improvement_ci95_m": [
+      0.6066622056741233,
+      0.6220914845771842
+    ],
+    "relative_mean_improvement_ci95_percent": [
+      39.95422988179086,
+      40.302314216468396
+    ],
+    "ratio_of_means_improvement_percent": 64.55686243193517,
+    "adaptive_win_rate": 0.9014,
+    "fixed_failure_rate": 0.0456,
+    "adaptive_failure_rate": 0.0
+  },
+  "source_hashes_match": true,
+  "condition_means_match_raw_csv": true,
+  "inputs": {
+    "results/motion_generalization/summary.json": "f980f91ef0ed47ea74c5ac905c8287beabfd613d9d339de2589c7ff92fdfb8bb",
+    "results/motion_generalization/trial_metrics.csv": "0e61dd057f438ddf9d170a58ba57398f3a49a8398824c903add68fae61fd3f67",
+    "results/update2/trajectories.csv": "181da3ae92bae44767578d8ad16642f7899d09246e38e6a53b304083007c02a1"
+  }
+}

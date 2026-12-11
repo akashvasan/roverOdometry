@@ -1,0 +1,99 @@
+{
+  "duration_seconds": 155,
+  "resolution": [
+    1920,
+    1080
+  ],
+  "fps": 20,
+  "audio": "none; author will record narration",
+  "example_reproduced_exactly": true,
+  "example_seed": 7,
+  "example_scenario": "combined",
+  "aggregate_paired_trials": 5000,
+  "inputs": {
+    ".cache/demo/example/trajectories.csv": "181da3ae92bae44767578d8ad16642f7899d09246e38e6a53b304083007c02a1",
+    "results/motion_generalization/summary.json": "f980f91ef0ed47ea74c5ac905c8287beabfd613d9d339de2589c7ff92fdfb8bb"
+  },
+  "captions": [
+    {
+      "start": 0,
+      "end": 10,
+      "text": "Can changing sensor confidence help a rover track its position? This software demo compares fixed and adaptive fusion in simulation."
+    },
+    {
+      "start": 10,
+      "end": 17,
+      "text": "We define speed and steering, then integrate them into a known path: sixty seconds, sampled twenty times per second."
+    },
+    {
+      "start": 17,
+      "end": 25,
+      "text": "We add noise, bias, and scheduled failures. During the drive, neither filter receives the true path or failure schedule."
+    },
+    {
+      "start": 25,
+      "end": 33,
+      "text": "Here is the command and captured output from a fresh combined-fault run. The seed makes this example reproducible."
+    },
+    {
+      "start": 33,
+      "end": 40,
+      "text": "Both filters receive identical sensor readings. The adaptive version changes the weights assigned to wheel and visual measurements."
+    },
+    {
+      "start": 40,
+      "end": 55,
+      "text": "Watch the sixty-second replay. Black is the true path, red is fixed fusion, and blue is adaptive fusion. Initially, both estimates stay close."
+    },
+    {
+      "start": 55,
+      "end": 65.2,
+      "text": "At fifteen seconds, simulated wheel slip begins. The adaptive filter detects disagreement and reduces its trust in wheel measurements."
+    },
+    {
+      "start": 65.2,
+      "end": 73,
+      "text": "Visual degradation now adds noise, bias, and missing measurements. The adaptive filter uses sensor disagreement and the simulated visual-quality signal."
+    },
+    {
+      "start": 73,
+      "end": 83.2,
+      "text": "The gyro also becomes noisier and develops extra bias. This version adapts wheel and visual confidence, but does not directly adapt gyro confidence."
+    },
+    {
+      "start": 83.2,
+      "end": 91,
+      "text": "As vision recovers, its covariance multiplier returns toward normal. The adaptive estimate has accumulated less position error in this example."
+    },
+    {
+      "start": 91,
+      "end": 100,
+      "text": "All injected faults have ended. Earlier position errors remain: reducing further drift does not automatically correct the entire estimated path."
+    },
+    {
+      "start": 100,
+      "end": 108,
+      "text": "For this one drive, position root-mean-square error falls from two point six zero nine meters to zero point six four three meters."
+    },
+    {
+      "start": 108,
+      "end": 116,
+      "text": "A single example is not enough. We also compare the methods across repeated trials with different random measurements and motion variations."
+    },
+    {
+      "start": 116,
+      "end": 128,
+      "text": "The main study includes five thousand paired trials: ten motion families, five sensor conditions, and one hundred trials per combination. Settings remain fixed."
+    },
+    {
+      "start": 128,
+      "end": 141,
+      "text": "Pooled mean position error falls from zero point nine five two to zero point three three seven meters, a sixty-four point six percent reduction in pooled means."
+    },
+    {
+      "start": 141,
+      "end": 155,
+      "text": "The benefit is strongest under wheel and visual degradation. Next steps are broader failure tests, direct gyro fault handling, and real rover data. These are simulation results."
+    }
+  ]
+}

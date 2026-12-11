@@ -1,0 +1,63 @@
+1
+00:00:00,000 --> 00:00:10,000
+Can changing sensor confidence help a rover track its position? This software demo compares fixed and adaptive fusion in simulation.
+
+2
+00:00:10,000 --> 00:00:17,000
+We define speed and steering, then integrate them into a known path: sixty seconds, sampled twenty times per second.
+
+3
+00:00:17,000 --> 00:00:25,000
+We add noise, bias, and scheduled failures. During the drive, neither filter receives the true path or failure schedule.
+
+4
+00:00:25,000 --> 00:00:33,000
+Here is the command and captured output from a fresh combined-fault run. The seed makes this example reproducible.
+
+5
+00:00:33,000 --> 00:00:40,000
+Both filters receive identical sensor readings. The adaptive version changes the weights assigned to wheel and visual measurements.
+
+6
+00:00:40,000 --> 00:00:55,000
+Watch the sixty-second replay. Black is the true path, red is fixed fusion, and blue is adaptive fusion. Initially, both estimates stay close.
+
+7
+00:00:55,000 --> 00:01:05,200
+At fifteen seconds, simulated wheel slip begins. The adaptive filter detects disagreement and reduces its trust in wheel measurements.
+
+8
+00:01:05,200 --> 00:01:13,000
+Visual degradation now adds noise, bias, and missing measurements. The adaptive filter uses sensor disagreement and the simulated visual-quality signal.
+
+9
+00:01:13,000 --> 00:01:23,200
+The gyro also becomes noisier and develops extra bias. This version adapts wheel and visual confidence, but does not directly adapt gyro confidence.
+
+10
+00:01:23,200 --> 00:01:31,000
+As vision recovers, its covariance multiplier returns toward normal. The adaptive estimate has accumulated less position error in this example.
+
+11
+00:01:31,000 --> 00:01:40,000
+All injected faults have ended. Earlier position errors remain: reducing further drift does not automatically correct the entire estimated path.
+
+12
+00:01:40,000 --> 00:01:48,000
+For this one drive, position root-mean-square error falls from 2.609 m to 0.643 m.
+
+13
+00:01:48,000 --> 00:01:56,000
+A single example is not enough. We also compare the methods across repeated trials with different random measurements and motion variations.
+
+14
+00:01:56,000 --> 00:02:08,000
+The main study includes 5,000 paired trials: ten motion families, five sensor conditions, and one hundred trials per combination. Settings remain fixed.
+
+15
+00:02:08,000 --> 00:02:21,000
+Pooled mean position error falls from 0.952 to 0.337 m, a 64.6% reduction in pooled means.
+
+16
+00:02:21,000 --> 00:02:35,000
+The benefit is strongest under wheel and visual degradation. Next steps are broader failure tests, direct gyro fault handling, and real rover data. These are simulation results.
